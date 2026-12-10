@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cactus to Clouds</title>
+<link rel="alternate" hreflang="ru" href="ru/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
@@ -131,6 +132,14 @@ a:focus-visible{outline:3px solid var(--sign-ochre);outline-offset:2px}
 .t3d-start small{font-family:var(--body);font-size:14px;color:#e9e4d8;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 .t3d-btn{font-family:var(--display);font-weight:700;font-size:18px;letter-spacing:.04em;color:var(--sign-wood);background:var(--sign-ochre);border:0;border-radius:6px;padding:14px 24px;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.45)}
 .t3d-btn:hover,.t3d-btn:focus-visible{background:#f0c862;outline:2px solid #fff;outline-offset:2px}
+
+/* language switch */
+.topnav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 20px;margin-bottom:22px;max-width:calc(100% - 150px)}
+.topnav .sitenav{margin-bottom:0}
+.lang{display:flex;gap:14px;font-family:var(--display);font-weight:500;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.lang a{color:var(--muted);text-decoration:none}
+.lang a:hover,.lang a:focus-visible{color:var(--sign-ochre)}
+.lang [aria-current]{color:var(--sign-ochre);font-weight:700}
 </style>
 </head>
 <body>
@@ -138,7 +147,7 @@ a:focus-visible{outline:3px solid var(--sign-ochre);outline-offset:2px}
 
 <header class="hero">
   <div class="wrap">
-    <a class="sitenav" href="../">&larr; Adventures</a>
+    <div class="topnav"><a class="sitenav" href="../">&larr; Adventures</a><nav class="lang" aria-label="Language"><span aria-current="page">English</span><a href="ru/" lang="ru" hreflang="ru">Русский</a></nav></div>
     <div class="dateline">Friday, 20 November 2026 · Palm Springs, California</div>
     <h1>Cactus <span class="to">to</span> Clouds</h1>
     <div class="lede">

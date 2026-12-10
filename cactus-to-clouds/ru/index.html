@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>От кактусов до облаков</title>
+<link rel="alternate" hreflang="en" href="../">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: a vertical climb; each chapter's color moves from desert night to summit snow */
+  --sign-wood:#33261b; --sign-ochre:#e0b44c; --ember:#c95624; --ice:#2f6a95;
+  --bg:#0c1220; --fg:#e9e4d8; --muted:#9aa0ad; --rule:rgba(255,255,255,.14);
+  --display:"Bitter", "Rockwell", Georgia, serif; --body:"Source Serif 4", Georgia, "Times New Roman", serif;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto} *{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:18px;line-height:1.6;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+h1,h2{font-family:var(--display);font-weight:700;text-wrap:balance;margin:0}
+.num, .alt, .meta, .stat b{font-variant-numeric:tabular-nums lining-nums}
+/* hero */
+.hero{padding:56px 0 40px;background:#0c1220}
+.dateline{font-family:var(--display);font-weight:500;letter-spacing:.08em;text-transform:uppercase;font-size:14px;color:var(--sign-ochre)}
+.hero h1{font-size:clamp(52px,11vw,124px);line-height:.92;letter-spacing:-.01em;margin:10px 0 18px}
+.hero h1 .to{color:var(--sign-ochre);font-weight:500;font-size:.5em;vertical-align:.4em;margin:0 .15em}
+.hero .lede{max-width:40em;color:#d6d2c8;margin:0 0 28px;font-size:19px} .hero .lede p{margin:0 0 14px}
+.diptych{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.diptych figure{margin:0;position:relative;border-radius:6px;overflow:hidden}
+.diptych img{width:100%;height:clamp(240px,42vw,460px);object-fit:cover}
+.diptych figcaption{position:absolute;left:0;bottom:0;right:0;padding:28px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.72));font-family:var(--display);font-size:15px;color:#fff}
+.diptych figcaption b{font-size:24px;display:block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:6px;overflow:hidden;margin-top:28px}
+.stat{background:#0c1220;padding:14px 16px}
+.stat b{display:block;font-family:var(--display);font-size:28px;line-height:1.1;color:#fff}
+.stat span{font-size:14px;color:var(--muted)}
+.origin{border-left:3px solid var(--sign-ochre);border-radius:0;padding:4px 0 4px 16px;margin:0 0 28px;max-width:44em}
+.origin-k{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--sign-ochre)}
+.origin p{margin:4px 0 0;color:#d9d5cb;font-size:17px}
+.origin a,.note a{color:inherit;text-decoration-color:var(--sign-ochre);text-underline-offset:3px}
+/* route */
+.route{background:#141a27;padding:44px 0 48px}
+.route h2{font-size:28px;margin-bottom:6px}
+.route p.sub{color:var(--muted);margin:0 0 18px;font-size:16px;max-width:44em}
+.mapimg{border-radius:6px;width:100%;border:1px solid var(--rule)}
+.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:14px;color:var(--muted);margin:10px 0 26px}
+.legend i{display:inline-block;width:22px;height:5px;border-radius:3px;vertical-align:middle;margin-right:6px}
+#profile{width:100%;height:auto;display:block}
+.lost-h{font-family:var(--display);font-weight:700;font-size:22px;margin:36px 0 6px}
+#profile text{font-family:var(--display);fill:var(--muted);font-size:12px}
+#profile .lbl{fill:#fff;font-size:12px;font-weight:700}
+.t3d{position:relative;height:560px;border-radius:6px;overflow:hidden;background:#0f141d;border:1px solid var(--rule);margin-top:8px;cursor:grab;touch-action:none}
+.t3d canvas{display:block;width:100%;height:100%}
+.t3d-msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-family:var(--display)}
+.scrub{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:12px 0 4px}
+.scrub input{flex:1;min-width:220px;accent-color:#e0b44c}
+.readout{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums;color:#e9e4d8;min-width:230px}
+.credit{font-size:13px;color:var(--muted);margin:4px 0 0}
+@media (max-width:760px){.t3d{height:400px}}
+/* chapters */
+.after{max-width:40em;margin:0 0 36px} .after h2{font-size:36px;margin-bottom:12px} .after p{font-size:19px;margin:0 0 14px}
+.ifgo{margin-top:40px;border-top:3px solid #2a2219;padding-top:14px;max-width:46em} .ifgo-intro{font-size:16px;color:#5b4e40;margin:0 0 12px} .ifgo h3{font-family:var(--display);font-weight:700;font-size:24px;margin:0 0 8px} .ifgo ul{margin:0;padding-left:20px;display:grid;gap:8px;font-size:17px}
+.todo{display:inline-block;border:1.5px dashed currentColor;border-radius:4px;padding:6px 10px;font-style:italic;opacity:.8;font-size:16px}
+.ptime{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums;margin-right:4px}
+.lostfig{margin:28px 0 0} .lostfig img{width:100%;border-radius:6px}
+.ch{background:var(--bg);color:var(--fg);padding:64px 0 56px;transition:background .3s}
+.z-night{--bg:#0c1220;--fg:#e9e4d8;--muted:#9aa0ad;--acc:var(--sign-ochre);--cap:#a8acb6}
+.z-dawn{--bg:#231b2c;--fg:#f2e7da;--muted:#b6a7a7;--acc:#f0904f;--cap:#c3b3ad}
+.z-sand{--bg:#d9c7a3;--fg:#33251a;--muted:#6e5a44;--acc:#8a3f17;--cap:#5d4a36}
+.z-sage{--bg:#c4c9ab;--fg:#232819;--muted:#56604a;--acc:#6f4a17;--cap:#4a5240}
+.z-pine{--bg:#1d3328;--fg:#e7eee6;--muted:#a7bbaa;--acc:var(--sign-ochre);--cap:#b3c4b5}
+.z-snow{--bg:#e6edf1;--fg:#182935;--muted:#4f6574;--acc:var(--ice);--cap:#4b5f6c}
+.z-rime{--bg:#d6e3ec;--fg:#142533;--muted:#46606f;--acc:#1f5a85;--cap:#425a68}
+.z-summit{--bg:#f6f9fb;--fg:#10243a;--muted:#4d6275;--acc:#1f4e8c;--cap:#4a5e70}
+.z-dusk{--bg:#2a2335;--fg:#efe5ea;--muted:#b8a8b5;--acc:#e8a07e;--cap:#c4b3bd}
+.chead{display:grid;grid-template-columns:240px 1fr;gap:28px;align-items:start;margin-bottom:28px}
+.altblock{display:flex;flex-direction:column;gap:4px;border-top:3px solid var(--acc);padding-top:12px}
+.badge{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--sign-wood);color:var(--sign-ochre);font-family:var(--display);font-weight:700;font-size:17px;border:2px solid var(--sign-ochre)}
+.alt{font-family:var(--display);font-weight:700;font-size:clamp(44px,6vw,64px);line-height:1;color:var(--acc);margin-top:8px}
+.alt small{font-size:.4em;font-weight:500;color:var(--muted)}
+.meta{font-family:var(--display);font-size:16px;color:var(--muted)}
+.ctext h2{font-size:clamp(28px,4vw,40px);line-height:1.1;margin-bottom:12px}
+.ctext p{margin:0;max-width:38em;font-size:19px}
+.gallery{display:grid;gap:10px;grid-template-columns:repeat(3,1fr)}
+.gallery figure{margin:0}
+.gallery img{width:100%;height:280px;object-fit:cover;border-radius:5px}
+.gallery .lead{grid-column:span 2;grid-row:span 2}
+.gallery .lead img{height:570px}
+.g2{grid-template-columns:1fr 1fr} .g2 .lead{grid-column:auto;grid-row:auto} .g2 img,.g2 .lead img{height:520px}
+.g3 .lead img{height:570px}
+.g4,.g5{grid-template-columns:repeat(4,1fr)} .g4 .lead{grid-column:span 2;grid-row:span 2} .g4 .ph:nth-child(4){grid-column:span 2} .g5 .lead{grid-column:span 2;grid-row:span 2}
+figcaption{font-size:14px;color:var(--cap);padding:6px 2px 0;line-height:1.4}
+/* epilogue */
+.epi{background:#efe8da;color:#2a2219;padding:64px 0 40px}
+.epi .grid{display:grid;grid-template-columns:1.2fr 1fr;gap:32px;align-items:center}
+.epi img{border-radius:6px;width:100%;height:420px;object-fit:cover}
+.epi h2{font-size:36px;margin-bottom:12px}
+.epi dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:16px 0 0;font-size:17px}
+.epi dt{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums}
+.epi dd{margin:0;color:#5b4e40}
+.note{font-size:14px;color:#6b5f52;margin-top:34px;border-top:1px solid #d6ccbb;padding-top:14px;max-width:52em}
+/* altimeter */
+.altimeter{position:fixed;top:14px;right:14px;z-index:5;background:var(--sign-wood);color:var(--sign-ochre);border:2px solid var(--sign-ochre);border-radius:6px;padding:6px 12px;font-family:var(--display);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.altimeter span{color:#e9dcc0;font-weight:500;margin-left:8px}
+a:focus-visible{outline:3px solid var(--sign-ochre);outline-offset:2px}
+@media (max-width:760px){
+  body{font-size:17px}
+  .chead{grid-template-columns:1fr;gap:14px}
+  .gallery,.g4,.g5{grid-template-columns:1fr 1fr} .g4 .ph:nth-child(4){grid-column:auto}
+  .gallery .lead,.g4 .lead,.g5 .lead{grid-column:span 2;grid-row:auto}
+  .gallery .lead img,.g3 .lead img{height:360px} .gallery img{height:200px} .g2 img,.g2 .lead img{height:300px}
+  .g2 .lead{grid-column:auto}
+  .epi .grid{grid-template-columns:1fr} .epi img{height:300px}
+  .altimeter{font-size:13px;padding:4px 9px}
+}
+/* site navigation (Adventures) */
+.sitenav{display:inline-block;margin-bottom:22px;font-family:var(--display);font-weight:500;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-decoration:none}
+.sitenav:hover,.sitenav:focus-visible{color:var(--sign-ochre)}
+.sitefoot{padding:28px 0 40px;text-align:center;background:var(--bg)}
+.sitefoot a{font-family:var(--display);font-weight:500;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--sign-ochre);text-decoration:none;border:2px solid var(--sign-ochre);border-radius:6px;padding:10px 18px;display:inline-block}
+.sitefoot a:hover,.sitefoot a:focus-visible{background:var(--sign-ochre);color:var(--sign-wood)}
+
+/* 3D view: click to load */
+.t3d-poster{background:linear-gradient(rgba(12,18,32,.5),rgba(12,18,32,.5)),#0f141d url(../3d/poster.jpg) center/cover no-repeat;cursor:default}
+.t3d-start{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:16px}
+.t3d-start small{font-family:var(--body);font-size:14px;color:#e9e4d8;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.t3d-btn{font-family:var(--display);font-weight:700;font-size:18px;letter-spacing:.04em;color:var(--sign-wood);background:var(--sign-ochre);border:0;border-radius:6px;padding:14px 24px;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.45)}
+.t3d-btn:hover,.t3d-btn:focus-visible{background:#f0c862;outline:2px solid #fff;outline-offset:2px}
+
+/* language switch */
+.topnav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 20px;margin-bottom:22px;max-width:calc(100% - 150px)}
+.topnav .sitenav{margin-bottom:0}
+.lang{display:flex;gap:14px;font-family:var(--display);font-weight:500;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.lang a{color:var(--muted);text-decoration:none}
+.lang a:hover,.lang a:focus-visible{color:var(--sign-ochre)}
+.lang [aria-current]{color:var(--sign-ochre);font-weight:700}
+
+/* language switch */
+.topnav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 20px;margin-bottom:22px;max-width:calc(100% - 150px)}
+.topnav .sitenav{margin-bottom:0}
+.lang{display:flex;gap:14px;font-family:var(--display);font-weight:500;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.lang a{color:var(--muted);text-decoration:none}
+.lang a:hover,.lang a:focus-visible{color:var(--sign-ochre)}
+.lang [aria-current]{color:var(--sign-ochre);font-weight:700}
+</style>
+</head>
+<body>
+<div class="altimeter" id="altimeter" aria-live="polite">143 м<span>4:42</span></div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="topnav"><a class="sitenav" href="../../">&larr; Adventures</a><nav class="lang" aria-label="Язык"><a href="../" lang="en" hreflang="en">English</a><span aria-current="page">Русский</span></nav></div>
+    <div class="dateline">Пятница, 20 ноября 2026 · Палм-Спрингс, Калифорния</div>
+    <h1>От кактусов <span class="to">до</span> облаков</h1>
+    <div class="lede">
+      <p>Четыре минуты. Таким был мой запас, когда в 10:26 я вышел из сосен в долину Long Valley — на высоте 2554 м, в 16,9 км от музея Palm Springs Art Museum. Правило, которое я установил себе за несколько дней до похода, было простым: если к 10:30 я не дойду до станции рейнджеров, то куплю билет в одну сторону и спущусь на канатной дороге.</p>
+      <p>Позади было почти 2400 м набора высоты: серпантины, гранит и чапараль, пять часов 44 минуты. Впереди — ещё почти 10 км до вершины горы San Jacinto (3302 м) по тропе, которую накануне буря покрыла льдом.</p>
+      <p>Поводом стала конференция SFA в Палм-Спрингсе. Глубже причины не было: возможность сделать что-то красивое и трудное и вернуться домой с достижением. Много месяцев до поездки я не был уверен, что вообще выберусь, и поход стал способом отложить повседневные тревоги.</p>
+      <p>У этого похода был и предшественник. Другая конференция привела меня в Британскую Колумбию, где я сам доехал до начала тропы Howe Sound Crest у бухты Porteau Cove и прошёл на юг до лугов Magnesia Meadows и обратно. Набора и километров там было меньше, но в чём-то тот поход был труднее, чем Cactus to Clouds («От кактусов до облаков»): я был один в дождевом лесу, весь день капал дождь, на ветру клубился туман над высотами, куда я шёл, и я никогда не знал, на что наткнусь. Я спешил назад и всё равно проиграл гонку с темнотой. Тот день окончательно утвердил меня в мысли пройти Cactus to Clouds, и, как оказалось, оба похода стали гонкой со временем.</p>
+    </div>
+    <aside class="origin"><span class="origin-k">Как всё началось</span><p>25 марта 2025 года The New York Times опубликовала статью Дины Мишев <a href="https://www.nytimes.com/2025/03/25/travel/cactus-to-clouds-hike-palm-springs.html">«22 Miles on Foot, 10 Minutes on a Tram: An ‘Extraordinary’ Day Hike»</a> («35 км пешком, 10 минут на канатной дороге: „необыкновенный“ однодневный поход»). На следующее утро я отправил её другу с одной строчкой: «SFA 2026 будет в Палм-Спрингсе. Мы должны пройти этот маршрут».</p></aside>
+    <div class="diptych">
+      <figure><img src="../img/0838b.jpg" style="object-position:50% 60%" alt="Бочкообразный кактус среди камней под звёздным предрассветным небом"><figcaption><b>Кактусы</b>5:20, у столиков для пикника</figcaption></figure>
+      <figure><img src="../img/0920.jpg" alt="Море облаков с пика San Jacinto"><figcaption><b>Облака</b>3302 м, 14:02 на пике San Jacinto</figcaption></figure>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>26,2 км</b><span>Расстояние от музея до вершины</span></div>
+      <div class="stat"><b>9 ч 20 мин</b><span>Время от музея до вершины</span></div>
+      <div class="stat"><b>3158 м</b><span>Перепад высот от музея до вершины</span></div>
+      <div class="stat"><b>34,8 км</b><span>Расстояние от музея до канатной дороги</span></div>
+      <div class="stat"><b>11 ч 47 мин</b><span>Время от музея до канатной дороги</span></div>
+    </div>
+  </div>
+</header>
+
+<section class="route" aria-labelledby="routeh">
+  <div class="wrap">
+    <h2 id="routeh">Маршрут</h2>
+    <p class="sub">Вверх по тропе Skyline до долины Long Valley, дальше к вершине через долину Round Valley и перевал Wellman Divide, а затем вниз по той же обледенелой тропе к канатной дороге. Номера соответствуют главам ниже; подписи на карте — на английском.</p>
+    <img class="mapimg" src="../img/map.jpg" alt="Карта маршрута от Палм-Спрингса на запад до пика San Jacinto с номерами глав">
+    <div class="legend"><span><i style="background:var(--ember)"></i>Подъём, 4:42–14:02</span><span><i style="background:var(--ice)"></i>Спуск к канатной дороге, 14:19–16:29</span></div>
+    <svg id="profile" viewBox="0 0 1000 300" role="img" aria-label="Профиль высоты в метрах на 34,8 км: от 143 м у музея до 3302 м на вершине и вниз до верхней станции канатной дороги на 2596 м"></svg>
+
+    <h3 class="lost-h">Маршрут в 3D</h3>
+    <p class="sub">Перетаскивайте, чтобы повернуть, прокручивайте или сводите пальцы, чтобы приблизить, а ползунком следите за днём час за часом. Высота увеличена в 1,5 раза.</p>
+    <div class="t3d t3d-poster" id="t3d" role="img" aria-label="Интерактивный 3D-рельеф склона горы San Jacinto с маршрутом от Палм-Спрингса до вершины и спуском к канатной дороге"><div class="t3d-msg" id="t3dmsg"><div class="t3d-start"><button type="button" class="t3d-btn" id="t3dbtn">Открыть маршрут в 3D</button><small>Загрузит около 1,5 МБ данных рельефа</small></div></div></div>
+    <div class="scrub" id="scrubrow" hidden><input type="range" id="scrub" min="0" max="100" value="0" step="1" aria-label="Положение на маршруте по времени"><div class="readout" id="readout">4:42 · 143 м · 0,0 км</div></div>
+    <p class="credit">Данные о высотах: Terrain Tiles on AWS Open Data (USGS 3DEP и SRTM). Отмывка и цвета — по высоте.</p>
+
+  </div>
+</section>
+
+<section class="ch z-night" id="ch1" data-alt="143" data-time="4:42">
+  <div class="wrap">
+    <header class="chead">
+      <div class="altblock"><span class="badge">1</span><span class="alt">143<small> м</small></span><span class="meta">4:42 · 0 км</span></div>
+      <div class="ctext"><h2>Налобные фонари у музея</h2><p>Водитель Uber нерешительно притормозил у обочины перед музеем Palm Springs Art Museum, не уверенный, что в 4:40 утра есть место получше, чтобы высадить пассажира. Сам музей я почти не заметил. Зато заметил двух других туристов, которые шли к тёмным холмам за ним, а в такой час оттуда можно идти только в одно место.</p><p>Я запустил часы в 4:42, на двенадцать минут позже графика, который продумывал всю предыдущую неделю, и ничуть не волновался. Я был взбудоражен и считал, что запас времени у меня большой. Через несколько поворотов серпантина подо мной раскинулся Палм-Спрингс — сетка огней до самого края долины.</p><p>Чтобы сберечь батарею, я не следил за маршрутом в телефоне, а шёл только по белым меткам краской — и почти сразу их потерял. Я проскочил поворот серпантина и ушёл на боковую тропу, пока не упёрся в камень с граффити; сверился с картой и повернул назад. На тропу я вернулся как раз тогда, когда по ней поднимались те двое, что вышли одновременно со мной, только шли чуть медленнее.</p><p>У столиков для пикника, примерно в полутора километрах от начала, я уже следил за каждой меткой. Направление я выбрал верное, но указатель на развилке называл другую тропу, не Skyline, и этого хватило, чтобы я засомневался. Я пошёл за тем, что принял за метку на одном из столиков, — по тропе в другую сторону, пока метки не кончились. Рядом с бочкообразным кактусом я достал карту и вернулся к столикам.</p><p>Четыре таких отклонения стоили мне около 12 минут. С этого момента я всё время считал.</p></div>
+    </header>
+    <div class="gallery g3"><figure class="ph lead"><img src="../img/0834.jpg" alt="Мемориальная табличка в начале тропы Skyline." loading="eager"><figcaption><span class="ptime">4:40</span> Мемориальная табличка в начале тропы Skyline.</figcaption></figure><figure class="ph"><img src="../img/0836.jpg" alt="У информационного щита в начале тропы Museum Trail, готов к старту." loading="lazy"><figcaption><span class="ptime">4:41</span> У информационного щита в начале тропы Museum Trail, готов к старту.</figcaption></figure><figure class="ph"><img src="../img/0837.jpg" alt="Палм-Спрингс с первых поворотов серпантина." loading="lazy"><figcaption><span class="ptime">5:01</span> Палм-Спрингс с первых поворотов серпантина.</figcaption></figure></div>
+    <figure class="lostfig"><img src="../img/lost.jpg" alt="Подробная карта первых полутора километров с четырьмя короткими отклонениями от тропы в темноте"><figcaption>Где я сбился с тропы в темноте. Синим — эталонный GPX-маршрут, оранжевым — мой трек, красным — четыре отклонения с временем на часах и минутами, которых стоило каждое (подписи на английском).</figcaption></figure>
+  </div>
+</section>
+<section class="ch z-dawn" id="ch2" data-alt="799" data-time="6:15">
+  <div class="wrap">
+    <header class="chead">
+      <div class="altblock"><span class="badge">2</span><span class="alt">799<small> м</small></span><span class="meta">6:15 · 4,7 км</span></div>
+      <div class="ctext"><h2>Синий час</h2><p>В луче налобного фонаря один за другим появлялись бочкообразные кактусы и юкки. Вернувшись на нужную тропу, я поднял голову и увидел, как далеко наверху за скалой мелькают фонари тех двоих. В 5:49 я сам стоял за этой скалой и оглядывался на город. Через несколько минут я их догнал, и минут 15–20 мы шли вместе. Они приехали из Лос-Анджелеса, и для одного из них это была третья попытка: первая закончилась у канатной дороги, вторую он прошёл в одиночку. Они говорили, насколько легче идти, когда знаешь маршрут, и сомневались, что к 16:30 я уже спущусь на канатной дороге вниз. Потом я ушёл вперёд, чтобы вернуться в график.</p><p>Рассвет был красивым и мягким: солнце собиралось за горами Santa Rosa, и утро казалось почти тёплым. При дневном свете держаться тропы стало проще. Ночь пролетела быстро, и более зелёные участки выше не придётся проходить в темноте. Спасательный ящик № 1, на высоте около 750 м, я миновал через несколько минут после шести.</p></div>
+    </header>
+    <div class="gallery g6"><figure class="ph lead"><img src="../img/0840.jpg" alt="Бочкообразный кактус со вспышкой: здесь, на неверной тропе, я остановился свериться с картой." loading="eager"><figcaption><span class="ptime">5:25</span> Бочкообразный кактус со вспышкой: здесь, на неверной тропе, я остановился свериться с картой.</figcaption></figure><figure class="ph"><img src="../img/0843.jpg" alt="Синий час над долиной." loading="lazy"><figcaption><span class="ptime">5:33</span> Синий час над долиной.</figcaption></figure><figure class="ph"><img src="../img/0845.jpg" alt="Город из-за скалы, где я видел их фонари." loading="lazy"><figcaption><span class="ptime">5:49</span> Город из-за скалы, где я видел их фонари.</figcaption></figure><figure class="ph"><img src="../img/0848.jpg" alt="Первый свет над горизонтом." loading="lazy"><figcaption><span class="ptime">5:57</span> Первый свет над горизонтом.</figcaption></figure><figure class="ph"><img src="../img/0849.jpg" alt="Двое туристов из Лос-Анджелеса незадолго до того, как я их догнал." loading="lazy"><figcaption><span class="ptime">5:57</span> Двое туристов из Лос-Анджелеса незадолго до того, как я их догнал.</figcaption></figure><figure class="ph"><img src="../img/0851.jpg" alt="Юкка на рассвете." loading="lazy"><figcaption><span class="ptime">6:14</span> Юкка на рассвете.</figcaption></figure></div>
+  </div>
+</section>
+<section class="ch z-sand" id="ch3" data-alt="1643" data-time="8:14">
+  <div class="wrap">
+    <header class="chead">
+      <div class="altblock"><span class="badge">3</span><span class="alt">1643<small> м</small></span><span class="meta">8:14 · 11,4 км</span></div>
+      <div class="ctext"><h2>Бесконечный хребет</h2><p>Выше спасательного ящика № 1 тропа Skyline выходит на свою длинную середину: гребень за каменистым гребнем, и каждый похож на предыдущий. В 8:03 раскрашенный камень сообщил «Palm Springs, 5 mi» — до Палм-Спрингса 8 км, — и от этого продвижение показалось медленнее, чем было на самом деле.</p><p>У спасательного ящика № 2, в 8:12, на высоте 1637 м, расчёты не обнадёживали. По обновлённому прогнозу я выходил к скале Flat Rock к 8:40, а к долине Long Valley — ровно к контрольному сроку, 10:30. Я пытался идти быстрее и не уверен, что получалось. Ноги были ватными, низ икр и ахиллы тянуло от бесконечного подъёма. Останавливался я лишь ненадолго: сфотографировать, попить и поесть, один раз намазаться солнцезащитным кремом и один раз заклеить ногу пластырем, чтобы не натереть мозоль.</p><p>На еде я не экономил: около 200 калорий в час — батончики, строопвафли и вяленые мясные колбаски, — и всё время понемногу пил воду с электролитами.</p></div>
+    </header>
+    <div class="gallery g4"><figure class="ph lead"><img src="../img/0853.jpg" alt="Гранитный «плавник» на гребне." loading="eager"><figcaption><span class="ptime">6:34</span> Гранитный «плавник» на гребне.</figcaption></figure><figure class="ph"><img src="../img/0859.jpg" alt="Раскрашенный камень: «Palm Springs, 5 mi»." loading="lazy"><figcaption><span class="ptime">8:03</span> Раскрашенный камень: «Palm Springs, 5 mi».</figcaption></figure><figure class="ph"><img src="../img/0860.jpg" alt="Спасательный ящик № 2, весь в наклейках." loading="lazy"><figcaption><span class="ptime">8:12</span> Спасательный ящик № 2, весь в наклейках.</figcaption></figure><figure class="ph"><img src="../img/0863.jpg" alt="У спасательного ящика № 2; впереди скалы." loading="lazy"><figcaption><span class="ptime">8:12</span> У спасательного ящика № 2; впереди скалы.</figcaption></figure></div>
+  </div>
+</section>
+<section class="ch z-sage" id="ch4" data-alt="1801" data-time="8:37">
+  <div class="wrap">
+    <header class="chead">
+      <div class="altblock"><span class="badge">4</span><span class="alt">1801<small> м</small></span><span class="meta">8:37 · 12,9 км</span></div>
+      <div class="ctext"><h2>Скала Flat Rock и крутой участок</h2><p>Незадолго до скалы Flat Rock я догнал ещё одного туриста, который вышел вскоре после трёх ночи. Мы обменялись новостями о погоде. Я рассказал ему, что накануне вечером обновился отчёт о состоянии тропы, а он мне — о своих звонках рейнджерам: в первый раз, днём раньше, его отговаривали идти, потому что спасать кого-то на обледенелом траверсе (участке Traverse) было бы трудно, а позже дали добро.</p><p>Скала Flat Rock — гранитная плита на высоте 1801 м — это место, где тропа Skyline перестаёт быть монотонной тягомотиной и становится настоящим восхождением. Я пришёл туда в 8:35, на пять минут раньше прогноза, поел, попил и посмотрел вверх: около 760 м набора на следующих 3,5 км, мимо гранитных стен и сухих стеблей агавы к скале Coffman’s Crag.</p><p>В 9:34 я вышел на то, что принял за траверс, и обрадовался. Я рассчитывал, что идти поперёк склона будет легче. Радость длилась недолго.</p></div>
+    </header>
+    <div class="gallery g3"><figure class="ph lead"><img src="../img/0870.jpg" alt="Скала Flat Rock." loading="eager"><figcaption><span class="ptime">8:35</span> Скала Flat Rock.</figcaption></figure><figure class="ph"><img src="../img/0867.jpg" alt="Гранитные стены по ту сторону каньона." loading="lazy"><figcaption><span class="ptime">8:17</span> Гранитные стены по ту сторону каньона.</figcaption></figure><figure class="ph"><img src="../img/0868.jpg" alt="Сухой стебель агавы." loading="lazy"><figcaption><span class="ptime">8:33</span> Сухой стебель агавы.</figcaption></figure></div>
+  </div>
+</section>
+<section class="ch z-pine" id="ch5" data-alt="2554" data-time="10:18">
+  <div class="wrap">
+    <header class="chead">
+      <div class="altblock"><span class="badge">5</span><span class="alt">2554<small> м</small></span><span class="meta">10:18 · 16,4 км</span></div>
+      <div class="ctext"><h2>В сосновом лесу</h2><p>Ближе к верху тропы Skyline начались сосны, а вид обрывался прямо вниз, к пустыне, лежавшей примерно в 2300 м подо мной. Ниже седловины Grubb’s Notch искать дорогу было настоящей мукой. GPS-карта к тому времени была включена, но точности не хватало: снова и снова я оказывался то выше, то ниже отмеченной тропы, шёл параллельно ей и не мог её найти, когда пытался срезать напрямик. А когда находил, идти по ней было легко, пока путь не преграждали новые валуны без очевидного обхода, и чтобы обойти их или перелезть, приходилось двигаться во всю амплитуду и тратить силы, которые хотелось сберечь.</p><p>Мой трек показывает, что я ни разу не отходил от тропы больше чем метров на 30, так что я продолжал делать то, что работало: набирать высоту, держась к ней поближе. В 10:18 крутой склон вдруг сменился ровной поляной, через которую слева направо шла служебная дорога к канатной дороге и станции рейнджеров. У меня отлегло от сердца.</p></div>
+    </header>
+    <div class="gallery g2"><figure class="ph lead"><img src="../img/0873.jpg" alt="Пустыня примерно в 2300 м внизу." loading="eager"><figcaption><span class="ptime">9:59</span> Пустыня примерно в 2300 м внизу.</figcaption></figure><figure class="ph"><img src="../img/0876.jpg" alt="Ниже седловины Grubb’s Notch." loading="lazy"><figcaption><span class="ptime">10:00</span> Ниже седловины Grubb’s Notch.</figcaption></figure></div>
+  </div>
+</section>
+<section class="ch z-pine" id="ch6" data-alt="2554" data-time="10:26">
+  <div class="wrap">
+    <header class="chead">
+      <div class="altblock"><span class="badge">6</span><span class="alt">2554<small> м</small></span><span class="meta">10:26 · 16,9 км</span></div>
+      <div class="ctext"><h2>Долина Long Valley: четыре минуты в запасе</h2><p>Я был рад, что уложился в контрольный срок, хотя правило было моим собственным и для правила разворота слишком строгим. Канатная дорога — мой путь отступления — была совсем рядом, так что, даже придя позже, я мог бы дойти как минимум до перевала Wellman Divide. О спуске на канатной дороге я всерьёз не думал. Чтобы я отказался от вершины, должно было быть уже сильно позже 10:30, и даже тогда я, скорее всего, пошёл бы дальше по высокогорью, рассчитав вернуться к канатной дороге так, чтобы спуститься к 16:30. Единственное, что меня занимало, — Uber, заказанный на 16:30 внизу. Перенести заказ или идти дальше? Я пошёл дальше.</p><p>Остановка началась с разговора с рейнджером, пока я заполнял однодневное разрешение на посещение заповедной зоны. Я упомянул, что вышел в 4:30, и спросил, хорошо ли иду. Хорошо, сказал рейнджер, и это придало мне уверенности. Успею ли я на вершину к часу дня? Это было бы очень хорошее время, ответили мне. Прогноз оказался оптимистичным: до вершины у меня ушло три часа, а не два с половиной.</p><p>Остаток из 31 минуты ушёл на туалет, одежду и воду. С самого старта я шёл в одной солнцезащитной рубашке с длинным рукавом; теперь под неё отправился шерстяной термослой средней плотности. На станции рейнджеров первая вода на маршруте, но кран за зданием едва сочился. К этому времени я выпил больше двух литров воды с электролитами и наполнил питьевую систему и две полулитровые бутылки из-под San Pellegrino, добавив электролиты. В 10:57 я двинулся к вершине.</p></div>
+    </header>
+    <div class="gallery g2"><figure class="ph lead"><img src="../img/0880.jpg" alt="Станция рейнджеров в долине Long Valley." loading="eager"><figcaption><span class="ptime">10:57</span> Станция рейнджеров в долине Long Valley.</figcaption></figure><figure class="ph"><img src="../img/0882.jpg" alt="Разрешение заполнено, готов ко второй половине." loading="lazy"><figcaption><span class="ptime">10:58</span> Разрешение заполнено, готов ко второй половине.</figcaption></figure></div>
+  </div>
+</section>
+<section class="ch z-snow" id="ch7" data-alt="2768" data-time="12:03">
+  <div class="wrap">
+    <header class="chead">
+      <div class="altblock"><span class="badge">7</span><span class="alt">2768<small> м</small></span><span class="meta">12:03 · 21,1 км</span></div>
+      <div class="ctext"><h2>Снеговая линия</h2><p>Буря в четверг принесла дождь до самой вершины, и ледяной дождь превратил тонкий старый снег выше 2750 м в лёд. Первые замёрзшие лужи появились незадолго до начала тропы Round Valley, а дальше почти весь путь через долину Round Valley шёл по льду и снежному насту. Трейловые кроссовки держали лучше, чем я ожидал, так что ледоходы остались в рюкзаке. Ветрозащитную куртку я надел на развилке ниже долины Round Valley, в 11:42. До самой долины Round Valley ушёл час — я был там в 12:03, — и ещё 40 минут до перевала Wellman Divide на высоте 2954 м, где указатель обещал 4,3 км до вершины. Из-за ветра там я достал перчатки и шапку.</p></div>
+    </header>
+    <div class="gallery g5"><figure class="ph lead"><img src="../img/0884.jpg" alt="Снег и лёд по дороге к долине Round Valley." loading="eager"><figcaption><span class="ptime">11:23</span> Снег и лёд по дороге к долине Round Valley.</figcaption></figure><figure class="ph"><img src="../img/0885.jpg" alt="Развилка ниже долины Round Valley, где я надел ветрозащитную куртку." loading="lazy"><figcaption><span class="ptime">11:42</span> Развилка ниже долины Round Valley, где я надел ветрозащитную куртку.</figcaption></figure><figure class="ph"><img src="../img/0891.jpg" alt="Утеплился в долине Round Valley." loading="lazy"><figcaption><span class="ptime">11:57</span> Утеплился в долине Round Valley.</figcaption></figure><figure class="ph"><img src="../img/0894.jpg" alt="Пихты в ледяной корке на перевале Wellman Divide." loading="lazy"><figcaption><span class="ptime">12:40</span> Пихты в ледяной корке на перевале Wellman Divide.</figcaption></figure><figure class="ph"><img src="../img/0899.jpg" alt="Перевал Wellman Divide: до вершины 2,7 мили (4,3 км)." loading="lazy"><figcaption><span class="ptime">12:42</span> Перевал Wellman Divide: до вершины 2,7 мили (4,3 км).</figcaption></figure></div>
+  </div>
+</section>
+<section class="ch z-rime" id="ch8" data-alt="3063" data-time="13:14">
+  <div class="wrap">
+    <header class="chead">
+      <div class="altblock"><span class="badge">8</span><span class="alt">3063<small> м</small></span><span class="meta">13:14 · 24,5 км</span></div>
+      <div class="ctext"><h2>В ледяной глазури</h2><p>Без нескольких минут час я обогнал туриста из Сан-Диего, который поднимался на вершину от канатной дороги.</p><p>Выше перевала каждое дерево было покрыто прозрачным льдом после четвергового ледяного дождя, а тропа чередовала тонкий снег и лёд. Неприятное скольжение сразу после перевала решило вопрос с ледоходами. Как только я их надел, сцепление и скорость стали гораздо лучше, хотя теперь их вес был у меня на ногах, а не в рюкзаке. Задним числом понимаю, что надеть их стоило сразу, как только я свернул на тропу Round Valley.</p><p>На юге облака скопились в долинах под хребтом. Утром, в 8:20, метеостанция на вершине показывала −8 °C, а с учётом ветра ощущалось как −19 °C. Над перевалом — единственным, кроме вершины, местом, где дул ветер, — о себе давали знать вороны, как годом раньше одинокий ворон на лугах Magnesia Meadows, хотя тот куда больше интересовался мной и моей едой. Около половины второго, когда за спиной на юге копились облака, появилась связь, и я отменил Uber. Где-то у вершины батончики закончились, и я перешёл на ореховую смесь.</p></div>
+    </header>
+    <div class="gallery g4"><figure class="ph lead"><img src="../img/0901.jpg" alt="Лёд на каждой хвоинке." loading="eager"><figcaption><span class="ptime">12:53</span> Лёд на каждой хвоинке.</figcaption></figure><figure class="ph"><img src="../img/0903.jpg" alt="Взгляд назад, вниз по обледенелой тропе, по которой я только что поднялся." loading="lazy"><figcaption><span class="ptime">13:20</span> Взгляд назад, вниз по обледенелой тропе, по которой я только что поднялся.</figcaption></figure><figure class="ph"><img src="../img/0907.jpg" alt="Облака над хребтами на юге." loading="lazy"><figcaption><span class="ptime">13:29</span> Облака над хребтами на юге.</figcaption></figure><figure class="ph"><img src="../img/0912.jpg" alt="Почти пришёл." loading="lazy"><figcaption><span class="ptime">13:30</span> Почти пришёл.</figcaption></figure></div>
+  </div>
+</section>
+<section class="ch z-summit" id="ch9" data-alt="3302" data-time="14:02">
+  <div class="wrap">
+    <header class="chead">
+      <div class="altblock"><span class="badge">9</span><span class="alt">3302<small> м</small></span><span class="meta">14:02 · 26,2 км</span></div>
+      <div class="ctext"><h2>Пик San Jacinto</h2><p>В долине Long Valley рейнджер предупредил меня о скальном участке перед самой вершиной. Мне послышалось «300 футов», то есть около 90 метров; на деле набора там было скорее метров десять — разве что он имел в виду расстояние. Когда начались скалы, я понял, что вершина близко, и надеялся, что точка надо мной — не ложная вершина. Она не была ложной. Лазание осложняли только ледоходы: я старался не наступать на голый камень и искал на валунах лёд или снег. Последним движением был прыжок на валун, пригнувшись под пихтовыми лапами, тяжёлыми от льда, — на меня обрушился град сосулек.</p><p>На пик San Jacinto я поднялся в 14:02, через 9 часов 20 минут после старта у музея и на 3158 м выше него. Шагнуть на вершину было не столько облегчением, сколько ощущением, что день складывается так, как задумано; облегчение пришло раньше, внизу, на скалах и на последней развилке тропы. Приятно было оказаться наверху ровно в два, но я знал, что задерживаться нельзя.</p><p>Валуны на вершине были скользкими, дул сильный ветер, стоял мороз, так что оставалось лишь стоять на одном месте у таблички, смотреть по сторонам и снимать видео. На западе море облаков закрывало всё ниже гор, а на востоке, в солнечном свете, ясно лежала долина Coachella, где начался этот день. Я снял одну перчатку, чтобы управляться с телефоном — сфотографировать и отправить сообщение через спутник, — и сразу почувствовал холод. Не было слышно ничего, кроме ветра.</p></div>
+    </header>
+    <div class="gallery g4"><figure class="ph lead"><img src="../img/0917.jpg" alt="Пик San Jacinto, 3302 м." loading="eager"><figcaption><span class="ptime">14:05</span> Пик San Jacinto, 3302 м.</figcaption></figure><figure class="ph"><img src="../img/0920.jpg" alt="Море облаков." loading="lazy"><figcaption><span class="ptime">14:05</span> Море облаков.</figcaption></figure><figure class="ph"><img src="../img/0923.jpg" alt="Вид на восток, на пустыню." loading="lazy"><figcaption><span class="ptime">14:06</span> Вид на восток, на пустыню.</figcaption></figure><figure class="ph"><img src="../img/0926.jpg" alt="Лёд, вылепленный ветром." loading="lazy"><figcaption><span class="ptime">14:06</span> Лёд, вылепленный ветром.</figcaption></figure></div>
+  </div>
+</section>
+<section class="ch z-summit" id="ch10" data-alt="3267" data-time="14:19">
+  <div class="wrap">
+    <header class="chead">
+      <div class="altblock"><span class="badge">10</span><span class="alt">3267<small> м</small></span><span class="meta">14:19 · 26,4 км</span></div>
+      <div class="ctext"><h2>Каменный приют</h2><p>Чуть ниже вершины стоит старый каменный приют. На обратном пути я снова встретил там туриста из Сан-Диего, и мы сфотографировали друг друга на фоне приюта. В 14:19 я начал спуск.</p></div>
+    </header>
+    <div class="gallery g3"><figure class="ph lead"><img src="../img/0934.jpg" alt="Приют у вершины." loading="eager"><figcaption><span class="ptime">14:23</span> Приют у вершины.</figcaption></figure><figure class="ph"><img src="../img/0933.jpg" alt="Внутри приюта." loading="lazy"><figcaption><span class="ptime">14:22</span> Внутри приюта.</figcaption></figure><figure class="ph"><img src="../img/0941.jpg" alt="Перед приютом; снимал турист из Сан-Диего." loading="lazy"><figcaption><span class="ptime">14:24</span> Перед приютом; снимал турист из Сан-Диего.</figcaption></figure></div>
+  </div>
+</section>
+<section class="ch z-dusk" id="ch11" data-alt="2596" data-time="16:29">
+  <div class="wrap">
+    <header class="chead">
+      <div class="altblock"><span class="badge">11</span><span class="alt">2596<small> м</small></span><span class="meta">16:29 · 34,8 км</span></div>
+      <div class="ctext"><h2>Спуск в сумерках</h2><p>Спуск дался легко. Я чувствовал, что мог бы идти быстрее, но ноги, в которых накопилась усталость всего дня, решили, что не хотят, и я не настаивал. Я знал, что спуск пролетит быстро и что к канатной дороге я вернусь между 16:10 и 16:30. Вышло 8,4 км за 2 часа 10 минут — обратно через перевал Wellman Divide и долину Round Valley к долине Long Valley.</p><p>Минут через двадцать, на одном из серпантинов по склонам, обращённым на юго-юго-восток, мне навстречу поднимался турист со скалы Flat Rock. Он спросил, далеко ли до вершины. Минут сорок, прикинул я, раз у меня спуск занял двадцать, и он пошёл дальше. Двоих из Лос-Анджелеса я на спуске так и не увидел и подозреваю, что они поехали на канатной дороге. По моим подсчётам, в тот день на вершину поднялись всего четыре человека: автор San Jacinto Trail Report, побывавший там утром, турист из Сан-Диего, турист со скалы Flat Rock и я.</p><p>Ледоходы я не снимал ни на вершине, ни большую часть спуска. Снял я их незадолго до того, как тропа Round Valley снова сходится с тропой к канатной дороге, на участке без льда, который принял за конец обледенения. Это был не конец, и я пару раз поскользнулся, прежде чем спустился достаточно низко. Кроссовки, которые на подъёме держали неплохо, на том же льду на спуске держали гораздо хуже.</p><p>Перед самой станцией рейнджеров я ещё раз свернул не туда — минуту шёл по одной из троп долины Long Valley, пока не понял, что она ведёт не в ту сторону, — и вернулся к туристу, который, как я видел, шёл обратно к канатной дороге. Мы встретились у ящика для разрешений, куда я опустил своё. У него был годовой абонемент на канатную дорогу, и он поднимался сюда каждую неделю. Мы поговорили о Cactus to Clouds и его укороченной версии Cactus to Crowds («От кактусов до толпы»), которая заканчивается у канатной дороги, а не на вершине, о том, как устроена канатная дорога, и о том, почему я пришёл со стороны тропы, которая длинным путём ведёт к развилке тропы Round Valley и тропы к канатной дороге.</p><p>К верхней станции канатной дороги я подошёл в 16:29, минут за десять до заката. Вниз мы ехали вместе, пока вращающийся пол не унёс его от моего места в центре; полный вагон людей подпевал «I Will Survive». Новую машину я заказал, пока вагон спускался, не зная, приедет ли она; внизу он сказал, что на нижней станции есть Wi-Fi, — так я и узнал. Ребята из Лос-Анджелеса оказались правы: когда я спустился, было почти пять вечера.</p></div>
+    </header>
+    <div class="gallery g3"><figure class="ph lead"><img src="../img/0943c.jpg" alt="Сдаю разрешение в долине Long Valley." loading="eager"><figcaption><span class="ptime">16:20</span> Сдаю разрешение в долине Long Valley.</figcaption></figure><figure class="ph"><img src="../img/0946.jpg" alt="Вагон канатной дороги спускается в сумерках." loading="lazy"><figcaption><span class="ptime">16:51</span> Вагон канатной дороги спускается в сумерках.</figcaption></figure><figure class="ph"><img src="../img/0948.jpg" alt="Снова на нижней станции." loading="lazy"><figcaption><span class="ptime">16:59</span> Снова на нижней станции.</figcaption></figure></div>
+  </div>
+</section>
+<section class="epi">
+  <div class="wrap">
+    <div class="after"><h2>После</h2><p>Я поспешил обратно в Ла-Кинту на торжественный ужин конференции. После такого дня совсем не хотелось надевать смокинг, но я ждал и сам ужин, и встречи с друзьями на конференции, которые знали, что я ушёл в горы. После ужина сил ни на что больше не осталось.</p><p>Следующее утро началось с большого завтрака-буфета в отеле и встречи с другом, которому я в марте 2025 года отправил ту статью: сразу после завтрака он вёз семью в национальный парк Joshua Tree. Потом была последняя поездка — в аэропорт, с горой в рамке лобового стекла.</p></div>
+    <div class="grid">
+      <figure style="margin:0"><img src="../img/0953.jpg" alt="Гора San Jacinto над дорогой"><figcaption style="color:#6b5f52"><span class="ptime">11:23</span> Гора San Jacinto сквозь лобовое стекло по дороге в аэропорт на следующее утро.</figcaption></figure>
+      <div>
+        <h2>День в цифрах</h2>
+        <dl>
+          <dt>4:42</dt><dd>Старт у музея Palm Springs Art Museum, 143 м</dd>
+          <dt>10:26</dt><dd>Долина Long Valley, за 4 минуты до контрольного срока</dd>
+          <dt>14:02</dt><dd>Пик San Jacinto, 3302 м</dd>
+          <dt>16:29</dt><dd>Верхняя станция канатной дороги, 2596 м</dd>
+          <dt>3158 м</dt><dd>Перепад высот от музея до вершины</dd>
+          <dt>3630 м</dt><dd>Суммарный набор по часам, с учётом настоящих спусков на тропе и погрешности высотомера</dd>
+          <dt>34,8 км</dt><dd>Расстояние от музея до канатной дороги</dd>
+          <dt>~4900</dt><dd>Активных килокалорий</dd>
+        </dl>
+      </div>
+    </div>
+    <section class="ifgo" aria-labelledby="ifgo-h">
+      <h3 id="ifgo-h">Если соберётесь</h3>
+      <p class="ifgo-intro">Это заметки о моём дне, пятнице, 20 ноября 2026 года: прохладно и ясно, на следующий день после бури. В 4:40 у начала тропы было около +10 °C; в 8:20 метеостанция на вершине показывала −8 °C, а с учётом ветра ощущалось как −19 °C. В другие сезоны условия будут другими.</p>
+      <ul>
+        <li><b>Старт:</b> тропа Museum Trail начинается чуть севернее музея Palm Springs Art Museum (101 N Museum Dr). Поход заканчивается у верхней станции канатной дороги Палм-Спрингса, так что продумайте спуск на ней и дорогу обратно от нижней станции.</li>
+        <li><b>Дорога туда и обратно:</b> я заказал Uber Reserve на 4 утра. Обратную машину заказывайте из вагона на спуске: на нижней станции нет сотовой связи, зато есть Wi-Fi.</li>
+        <li><b>Канатная дорога:</b> билет вниз в одну сторону продаётся на верхней станции.</li>
+        <li><b>Разрешение:</b> перед выходом к вершине заполните бесплатное однодневное разрешение на посещение заповедной зоны на станции рейнджеров в долине Long Valley и на обратном пути опустите его в ящик там же.</li>
+        <li><b>Вода и еда:</b> первые 16,9 км воды нет; первая возможность пополнить запас — долина Long Valley. В прохладный день я пил немного: чуть больше 2 литров до долины Long Valley и ещё чуть больше литра до канатной дороги, с тремя пакетиками Liquid I.V. Я съел около 1600 ккал — батончики, строопвафли и вяленые колбаски, примерно 200 в час, — и нёс в запасе ещё около 1000 ккал ореховой смеси. В следующий раз я бы сделал упор на углеводы, как на длинной пробежке.</li>
+        <li><b>Условия:</b> накануне вечером проверьте San Jacinto Trail Report (sanjacjon.com). В мой день после бури в четверг остался лёд: первые замёрзшие лужи появились незадолго до тропы Round Valley, на высоте около 2600 м, а оттуда до вершины тропа почти сплошь была покрыта льдом и настом. В таких условиях надевайте ледоходы сразу у тропы Round Valley, не дожидаясь, и на спуске не снимайте их подольше: на обледенелых спусках трейловые кроссовки держат гораздо хуже.</li>
+        <li><b>Одежда:</b> в этот прохладный день до долины Long Valley мне хватало солнцезащитной рубашки с длинным рукавом. Там я добавил шерстяной термослой средней плотности, на развилке ниже долины Round Valley — ветрозащитную куртку, а на перевале Wellman Divide, где начался ветер, — перчатки и шапку. На вершине дул сильный ветер и стоял мороз.</li>
+        <li><b>Время:</b> контрольным сроком разворота я назначил 10:30 в долине Long Valley. Раз канатная дорога рядом, срок мог быть и позже — если оставить время вернуться к ней до темноты, когда на обледенелой тропе становится холоднее и труднее.</li>
+      </ul>
+    </section>
+    <p class="note">Время, расстояния, высоты и отклонения взяты из записей моих GPS-часов на подъёме и спуске; высоты вершины и верхней станции — официальные: 3302 м (10 834 фута) и 2596 м (8516 футов). Состояние тропы и погода на вершине — по <a href="https://sanjacjon.com/">San Jacinto Trail Report</a> за 20 ноября 2026 года. Вдохновлено статьёй Дины Мишев <a href="https://www.nytimes.com/2025/03/25/travel/cactus-to-clouds-hike-palm-springs.html">«22 Miles on Foot, 10 Minutes on a Tram: An ‘Extraordinary’ Day Hike»</a>, The New York Times, 25 марта 2025 года. Фотографии расставлены по времени съёмки. Перевод с английского; высоты и расстояния пересчитаны в метры и километры.</p>
+  </div>
+</section>
+
+<footer class="sitefoot"><a href="../../">&larr; Вернуться в Adventures</a></footer>
+
+<script>
+(function(){
+  const P=[[0.0, 143], [0.1, 163], [0.2, 189], [0.31, 202], [0.42, 190], [0.52, 213], [0.62, 231], [0.73, 261], [0.83, 274], [0.93, 274], [1.04, 279], [1.14, 300], [1.25, 328], [1.35, 355], [1.45, 380], [1.55, 398], [1.67, 403], [1.77, 407], [1.88, 405], [1.99, 408], [2.09, 415], [2.2, 419], [2.3, 433], [2.4, 454], [2.51, 471], [2.62, 502], [2.73, 513], [2.84, 524], [2.95, 538], [3.05, 557], [3.15, 572], [3.25, 586], [3.36, 601], [3.47, 612], [3.58, 619], [3.68, 645], [3.79, 664], [3.9, 680], [4.0, 695], [4.1, 720], [4.21, 741], [4.32, 756], [4.42, 768], [4.52, 790], [4.63, 809], [4.73, 832], [4.84, 840], [4.94, 850], [5.04, 876], [5.15, 893], [5.25, 898], [5.36, 923], [5.47, 947], [5.58, 979], [5.68, 999], [5.79, 1028], [5.9, 1055], [6.0, 1071], [6.11, 1084], [6.22, 1099], [6.33, 1118], [6.43, 1128], [6.54, 1151], [6.65, 1163], [6.75, 1172], [6.86, 1185], [6.97, 1207], [7.08, 1219], [7.2, 1221], [7.3, 1231], [7.4, 1248], [7.5, 1267], [7.62, 1266], [7.73, 1286], [7.84, 1301], [7.95, 1316], [8.05, 1327], [8.16, 1343], [8.28, 1350], [8.38, 1372], [8.5, 1378], [8.6, 1372], [8.71, 1378], [8.81, 1378], [8.92, 1385], [9.03, 1373], [9.13, 1386], [9.23, 1401], [9.34, 1412], [9.44, 1426], [9.55, 1454], [9.66, 1474], [9.76, 1469], [9.87, 1490], [9.98, 1501], [10.08, 1519], [10.18, 1524], [10.29, 1511], [10.39, 1522], [10.5, 1546], [10.61, 1569], [10.72, 1584], [10.82, 1612], [10.92, 1614], [11.02, 1605], [11.12, 1591], [11.23, 1597], [11.33, 1622], [11.43, 1641], [11.54, 1664], [11.64, 1683], [11.74, 1692], [11.85, 1709], [11.96, 1719], [12.06, 1730], [12.16, 1734], [12.27, 1742], [12.37, 1754], [12.47, 1770], [12.58, 1785], [12.69, 1794], [12.79, 1802], [12.89, 1819], [12.99, 1835], [13.1, 1859], [13.2, 1880], [13.3, 1913], [13.41, 1937], [13.51, 1967], [13.62, 1992], [13.73, 2016], [13.83, 2039], [13.93, 2057], [14.04, 2083], [14.14, 2115], [14.25, 2123], [14.35, 2143], [14.45, 2168], [14.56, 2178], [14.66, 2201], [14.77, 2221], [14.87, 2238], [14.98, 2275], [15.08, 2284], [15.18, 2308], [15.29, 2326], [15.4, 2330], [15.5, 2344], [15.61, 2361], [15.71, 2376], [15.81, 2398], [15.91, 2435], [16.02, 2462], [16.12, 2484], [16.23, 2509], [16.33, 2537], [16.44, 2557], [16.55, 2551], [16.66, 2548], [16.76, 2554], [16.87, 2556], [16.98, 2554], [17.08, 2565], [17.18, 2552], [17.28, 2550], [17.39, 2548], [17.5, 2560], [17.61, 2553], [17.72, 2553], [17.83, 2559], [17.93, 2556], [18.04, 2557], [18.15, 2564], [18.25, 2565], [18.36, 2573], [18.46, 2578], [18.57, 2593], [18.67, 2606], [18.77, 2614], [18.87, 2625], [18.98, 2642], [19.08, 2653], [19.19, 2662], [19.29, 2673], [19.4, 2679], [19.51, 2692], [19.62, 2697], [19.72, 2706], [19.83, 2706], [19.93, 2722], [20.03, 2729], [20.14, 2732], [20.25, 2733], [20.35, 2738], [20.46, 2743], [20.57, 2756], [20.68, 2761], [20.79, 2755], [20.89, 2750], [21.0, 2754], [21.1, 2767], [21.21, 2779], [21.32, 2796], [21.43, 2813], [21.53, 2826], [21.63, 2838], [21.74, 2857], [21.85, 2868], [21.95, 2882], [22.06, 2893], [22.17, 2907], [22.27, 2922], [22.37, 2935], [22.48, 2946], [22.59, 2952], [22.7, 2954], [22.8, 2960], [22.91, 2962], [23.02, 2967], [23.12, 2974], [23.23, 2978], [23.34, 2985], [23.44, 2988], [23.55, 2993], [23.66, 2999], [23.76, 3003], [23.87, 3013], [23.97, 3027], [24.08, 3036], [24.18, 3040], [24.29, 3055], [24.39, 3062], [24.5, 3073], [24.6, 3083], [24.7, 3100], [24.81, 3109], [24.91, 3124], [25.02, 3140], [25.13, 3148], [25.23, 3161], [25.34, 3173], [25.45, 3183], [25.56, 3193], [25.66, 3201], [25.76, 3211], [25.86, 3222], [25.97, 3234], [26.07, 3249], [26.18, 3259], [26.28, 3287], [26.39, 3265], [26.49, 3246], [26.6, 3238], [26.7, 3223], [26.81, 3208], [26.91, 3195], [27.01, 3184], [27.12, 3177], [27.23, 3161], [27.34, 3152], [27.45, 3137], [27.55, 3127], [27.66, 3111], [27.77, 3094], [27.88, 3078], [27.99, 3069], [28.09, 3062], [28.2, 3049], [28.3, 3042], [28.41, 3033], [28.52, 3022], [28.63, 3006], [28.73, 3003], [28.84, 2998], [28.95, 2990], [29.05, 2990], [29.15, 2983], [29.25, 2980], [29.36, 2970], [29.46, 2961], [29.57, 2949], [29.68, 2937], [29.78, 2924], [29.88, 2907], [29.99, 2895], [30.1, 2880], [30.21, 2864], [30.31, 2850], [30.43, 2834], [30.54, 2818], [30.64, 2803], [30.74, 2794], [30.84, 2779], [30.95, 2764], [31.06, 2760], [31.16, 2761], [31.27, 2762], [31.37, 2753], [31.47, 2745], [31.58, 2735], [31.69, 2733], [31.8, 2727], [31.91, 2719], [32.02, 2710], [32.12, 2699], [32.23, 2690], [32.34, 2681], [32.44, 2677], [32.55, 2665], [32.65, 2653], [32.76, 2637], [32.86, 2630], [32.96, 2621], [33.07, 2613], [33.18, 2592], [33.28, 2579], [33.38, 2571], [33.49, 2570], [33.6, 2562], [33.71, 2560], [33.81, 2563], [33.91, 2555], [34.02, 2557], [34.13, 2557], [34.24, 2551], [34.35, 2552], [34.45, 2562], [34.56, 2574], [34.66, 2587]], split=26.28;
+  const cps=[[1, 0.0, 143], [2, 4.6, 798], [3, 11.4, 1644], [4, 12.8, 1802], [5, 16.3, 2527], [6, 16.9, 2554], [7, 21.1, 2767], [8, 24.4, 3063], [9, 26.3, 3284], [10, 26.4, 3266], [11, 34.7, 2595]];
+  const svg=document.getElementById('profile'), W=1000,H=300,L=46,R=14,T=16,B=34;
+  const maxX=35,maxY=3800;
+  const x=v=>L+(W-L-R)*v/maxX, y=v=>T+(H-T-B)*(1-v/maxY);
+  const ns='http://www.w3.org/2000/svg'; const el=(t,a,txt)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e;};
+  for(let v=0;v<=3500;v+=500){el('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:'rgba(255,255,255,.08)'});el('text',{x:L-8,y:y(v)+4,'text-anchor':'end'},String(v));}
+  for(let k=0;k<=35;k+=5){el('text',{x:x(k),y:H-12,'text-anchor':'middle'},k+' км');}
+  const up=P.filter(p=>p[0]<=split), dn=P.filter(p=>p[0]>=split);
+  const path=a=>a.map((p,i)=>(i?'L':'M')+x(p[0]).toFixed(1)+','+y(p[1]).toFixed(1)).join('');
+  el('path',{d:path(up)+'L'+x(up[up.length-1][0])+','+y(0)+'L'+x(0)+','+y(0)+'Z',fill:'rgba(201,86,36,.18)'});
+  el('path',{d:path(dn)+'L'+x(dn[dn.length-1][0])+','+y(0)+'L'+x(dn[0][0])+','+y(0)+'Z',fill:'rgba(47,106,149,.2)'});
+  el('path',{d:path(up),fill:'none',stroke:'#c95624','stroke-width':2.5,'stroke-linejoin':'round'});
+  el('path',{d:path(dn),fill:'none',stroke:'#4d8fc0','stroke-width':2.5,'stroke-dasharray':'6 4'});
+  cps.forEach(([n,km,alt],i)=>{const off=(n===10?14:0)+(n===6?10:0);const cx=x(km)+off, cy=y(alt)-16-(n===5?14:0);
+    el('circle',{cx,cy,r:10,fill:'#33261b',stroke:'#e0b44c','stroke-width':2}); el('text',{x:cx,y:cy+4,'text-anchor':'middle',class:'lbl'},n);});
+  el('text',{x:x(26.3),y:y(3302)-32,'text-anchor':'middle',style:'fill:#e0b44c;font-weight:700'},'3302 м');
+  const box=document.getElementById('altimeter');
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){box.innerHTML=e.target.dataset.alt+' м<span>'+e.target.dataset.time+'</span>';}});},{rootMargin:'-45% 0px -50% 0px'});
+  document.querySelectorAll('.ch').forEach(s=>io.observe(s));
+})();
+</script>
+<script>
+function init3d(){
+  const host=document.getElementById('t3d'), msg=document.getElementById('t3dmsg');
+  const scrub=document.getElementById('scrub'), readout=document.getElementById('readout');
+  if(!window.THREE){msg.textContent='3D-вид не загрузился в этом браузере.';return;}
+  const EX=1.5;
+  fetch('../3d/terrain.json').then(r=>r.json()).then(D=>{
+    let renderer;
+    try{renderer=new THREE.WebGLRenderer({antialias:true});}catch(e){msg.textContent='Для 3D-вида нужен WebGL, а он отключён в этом браузере.';return;}
+    msg.remove();
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+    host.appendChild(renderer.domElement);
+    const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0f141d);
+    scene.fog=new THREE.Fog(0x0f141d,22000,42000);
+    const Wm=D.W*D.mpp, Hm=D.H*D.mpp;
+    const geo=new THREE.PlaneGeometry(Wm,Hm,D.w-1,D.h-1); geo.rotateX(-Math.PI/2);
+    const pos=geo.attributes.position;
+    for(let i=0;i<pos.count;i++) pos.setY(i,D.heights[i]*EX);
+    geo.computeVertexNormals();
+    const tex=new THREE.TextureLoader().load('../3d/texture.jpg',()=>draw());
+    tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+    if('colorSpace' in tex) tex.colorSpace=THREE.SRGBColorSpace; else tex.encoding=THREE.sRGBEncoding;
+    renderer.outputEncoding=THREE.sRGBEncoding;
+    scene.add(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tex})));
+    // base skirt
+    const H=(px,py)=>{const gx=Math.min(D.w-1.001,Math.max(0,px/D.ds)),gy=Math.min(D.h-1.001,Math.max(0,py/D.ds));
+      const x0=Math.floor(gx),y0=Math.floor(gy),fx=gx-x0,fy=gy-y0,g=(x,y)=>D.heights[y*D.w+x];
+      return (g(x0,y0)*(1-fx)+g(x0+1,y0)*fx)*(1-fy)+(g(x0,y0+1)*(1-fx)+g(x0+1,y0+1)*fx)*fy;};
+    const toW=(px,py,lift)=>new THREE.Vector3((px/D.W-0.5)*Wm,H(px,py)*EX+(lift||0),(py/D.H-0.5)*Hm);
+    const tube=(pts,color)=>{const v=pts.map(p=>toW(p[0],p[1],14));const c=new THREE.CatmullRomCurve3(v);
+      scene.add(new THREE.Mesh(new THREE.TubeGeometry(c,Math.min(4000,v.length*2),34,6,false),new THREE.MeshBasicMaterial({color})))};
+    tube(D.down,0x4d8fc0); tube(D.up,0xc95624);
+    // chapter badges
+    const badge=n=>{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');
+      x.fillStyle='#33261b';x.strokeStyle='#e0b44c';x.lineWidth=8;x.beginPath();x.arc(48,48,40,0,7);x.fill();x.stroke();
+      x.fillStyle='#fff';x.font='bold 44px Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.fillText(n,48,52);
+      const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false}));s.scale.set(520,520,1);return s;};
+    const placed=[];
+    D.cps.forEach(([n,px,py])=>{let p=toW(px,py,420);placed.forEach(q=>{if(q.distanceTo(p)<600)p.y+=650});placed.push(p);
+      const s=badge(n);s.position.copy(p);scene.add(s);
+      const g=new THREE.BufferGeometry().setFromPoints([toW(px,py,10),p]);scene.add(new THREE.Line(g,new THREE.LineBasicMaterial({color:0xe0b44c})));});
+    // moving marker
+    const all=D.up.concat(D.down);
+    const dot=new THREE.Mesh(new THREE.SphereGeometry(110,20,16),new THREE.MeshBasicMaterial({color:0xffffff}));
+    const ring=new THREE.Mesh(new THREE.SphereGeometry(170,20,16),new THREE.MeshBasicMaterial({color:0xe0b44c,transparent:true,opacity:.45}));
+    scene.add(dot);scene.add(ring);
+    scrub.max=all.length-1;
+    const fmt=t=>{let [h,m]=t.split(':').map(Number);return h+':'+String(m).padStart(2,'0');};
+    const setPos=i=>{const p=all[i];const v=toW(p[0],p[1],60);dot.position.copy(v);ring.position.copy(v);
+      readout.textContent=fmt(p[3])+' · '+Math.round(p[2])+' м · '+(p[4]*1.609344).toFixed(1).replace('.',',')+' км';draw();};
+    scrub.addEventListener('input',()=>{setPos(+scrub.value)});
+    // camera
+    const cam=new THREE.PerspectiveCamera(38,1,50,80000);
+    cam.position.set(3000,9000,11500);
+    const ctl=new THREE.OrbitControls(cam,renderer.domElement);
+    ctl.target.set(-600,2600,0);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.47;ctl.minDistance=2500;ctl.maxDistance=40000;
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    ctl.autoRotate=!reduce;ctl.autoRotateSpeed=0.35;
+    ctl.addEventListener('start',()=>{ctl.autoRotate=false;host.style.cursor='grabbing'});
+    ctl.addEventListener('end',()=>{host.style.cursor='grab'});
+    ctl.addEventListener('change',draw);
+    function size(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();draw();}
+    function draw(){renderer.render(scene,cam);}
+    new ResizeObserver(size).observe(host);
+    setPos(0);size();
+    (function loop(){requestAnimationFrame(loop);if(ctl.update())draw();else if(ctl.autoRotate)draw();})();
+  }).catch(()=>{msg.textContent='Не удалось загрузить рельеф.';});
+}
+(function(){
+  const btn=document.getElementById('t3dbtn'), host=document.getElementById('t3d'), msg=document.getElementById('t3dmsg');
+  const add=src=>new Promise((ok,bad)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=bad;document.head.appendChild(sc);});
+  btn.addEventListener('click',()=>{
+    msg.textContent='Загрузка рельефа…';
+    add('https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js')
+      .then(()=>add('https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js'))
+      .then(()=>{host.classList.remove('t3d-poster');host.style.cursor='grab';document.getElementById('scrubrow').hidden=false;init3d();})
+      .catch(()=>{msg.textContent='3D-вид не загрузился. Проверьте соединение и перезагрузите страницу.';});
+  },{once:true});
+})();
+</script>
+</body>
+</html>
