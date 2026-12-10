@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adventures · Pavel Teterin</title>
+<meta name="description" content="Hikes and trips, told as short illustrated stories.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1f2a30;
+    --muted: #5b6b73;
+    --paper: #faf8f4;
+    --card: #ffffff;
+    --line: #e4dfd6;
+    --accent: #b4562f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Source Serif 4", Georgia, serif;
+    font-size: 18px;
+    line-height: 1.55;
+  }
+  header, main, footer { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  header { padding-top: 56px; padding-bottom: 8px; }
+  .home { font-size: 15px; color: var(--muted); text-decoration: none; }
+  .home:hover { color: var(--accent); }
+  h1 {
+    font-family: "Zilla Slab", Georgia, serif;
+    font-weight: 700;
+    font-size: clamp(40px, 7vw, 64px);
+    line-height: 1.05;
+    margin: 18px 0 10px;
+    letter-spacing: -0.01em;
+  }
+  .intro { color: var(--muted); max-width: 40em; margin: 0 0 36px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 28px;
+    padding-bottom: 56px;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    color: inherit;
+    text-decoration: none;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .card:hover, .card:focus-visible {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 28px rgba(31, 42, 48, .12);
+  }
+  .card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
+  .card .body { padding: 18px 20px 22px; }
+  .meta {
+    font-size: 14px;
+    color: var(--muted);
+    letter-spacing: .02em;
+    margin: 0 0 6px;
+  }
+  .card h2 {
+    font-family: "Zilla Slab", Georgia, serif;
+    font-weight: 700;
+    font-size: 28px;
+    line-height: 1.15;
+    margin: 0 0 8px;
+  }
+  .card p.blurb { margin: 0; }
+  .more { margin-top: 12px; font-size: 15px; color: var(--accent); font-weight: 600; }
+  footer {
+    border-top: 1px solid var(--line);
+    padding-top: 18px;
+    padding-bottom: 40px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="https://www.pavelteterin.com/">&larr; pavelteterin.com</a>
+  <h1>Adventures</h1>
+  <p class="intro">Hikes and trips, mostly squeezed in around conferences, told as short illustrated stories.</p>
+</header>
+
+<main>
+  <div class="grid">
+    <a class="card" href="cactus-to-clouds/">
+      <img src="assets/cactus-to-clouds-card.jpg" alt="Frosted pines above a sea of clouds near the summit of Mount San Jacinto" width="960" height="600">
+      <div class="body">
+        <p class="meta">November 2026 · Palm Springs, California</p>
+        <h2>Cactus to Clouds</h2>
+        <p class="blurb">From the desert floor to the 10,834-foot summit of Mount San Jacinto, with four minutes to spare on the cutoff.</p>
+        <p class="more">Read the story &rarr;</p>
+      </div>
+    </a>
+  </div>
+</main>
+
+<footer>
+  &copy; 2026 Pavel Teterin · <a href="https://www.pavelteterin.com/">pavelteterin.com</a>
+</footer>
+</body>
+</html>

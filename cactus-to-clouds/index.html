@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cactus to Clouds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: a vertical climb; each chapter's color moves from desert night to summit snow */
+  --sign-wood:#33261b; --sign-ochre:#e0b44c; --ember:#c95624; --ice:#2f6a95;
+  --bg:#0c1220; --fg:#e9e4d8; --muted:#9aa0ad; --rule:rgba(255,255,255,.14);
+  --display:"Zilla Slab", "Rockwell", Georgia, serif; --body:"Source Serif 4", Georgia, "Times New Roman", serif;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto} *{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:18px;line-height:1.6;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+h1,h2{font-family:var(--display);font-weight:700;text-wrap:balance;margin:0}
+.num, .alt, .meta, .stat b{font-variant-numeric:tabular-nums lining-nums}
+/* hero */
+.hero{padding:56px 0 40px;background:#0c1220}
+.dateline{font-family:var(--display);font-weight:500;letter-spacing:.08em;text-transform:uppercase;font-size:14px;color:var(--sign-ochre)}
+.hero h1{font-size:clamp(52px,11vw,124px);line-height:.92;letter-spacing:-.01em;margin:10px 0 18px}
+.hero h1 .to{color:var(--sign-ochre);font-weight:500;font-size:.5em;vertical-align:.4em;margin:0 .15em}
+.hero .lede{max-width:40em;color:#d6d2c8;margin:0 0 28px;font-size:19px} .hero .lede p{margin:0 0 14px}
+.diptych{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.diptych figure{margin:0;position:relative;border-radius:6px;overflow:hidden}
+.diptych img{width:100%;height:clamp(240px,42vw,460px);object-fit:cover}
+.diptych figcaption{position:absolute;left:0;bottom:0;right:0;padding:28px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.72));font-family:var(--display);font-size:15px;color:#fff}
+.diptych figcaption b{font-size:24px;display:block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:6px;overflow:hidden;margin-top:28px}
+.stat{background:#0c1220;padding:14px 16px}
+.stat b{display:block;font-family:var(--display);font-size:28px;line-height:1.1;color:#fff}
+.stat span{font-size:14px;color:var(--muted)}
+.origin{border-left:3px solid var(--sign-ochre);border-radius:0;padding:4px 0 4px 16px;margin:0 0 28px;max-width:44em}
+.origin-k{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--sign-ochre)}
+.origin p{margin:4px 0 0;color:#d9d5cb;font-size:17px}
+.origin a,.note a{color:inherit;text-decoration-color:var(--sign-ochre);text-underline-offset:3px}
+/* route */
+.route{background:#141a27;padding:44px 0 48px}
+.route h2{font-size:28px;margin-bottom:6px}
+.route p.sub{color:var(--muted);margin:0 0 18px;font-size:16px;max-width:44em}
+.mapimg{border-radius:6px;width:100%;border:1px solid var(--rule)}
+.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:14px;color:var(--muted);margin:10px 0 26px}
+.legend i{display:inline-block;width:22px;height:5px;border-radius:3px;vertical-align:middle;margin-right:6px}
+#profile{width:100%;height:auto;display:block}
+.lost-h{font-family:var(--display);font-weight:700;font-size:22px;margin:36px 0 6px}
+#profile text{font-family:var(--display);fill:var(--muted);font-size:12px}
+#profile .lbl{fill:#fff;font-size:12px;font-weight:700}
+.t3d{position:relative;height:560px;border-radius:6px;overflow:hidden;background:#0f141d;border:1px solid var(--rule);margin-top:8px;cursor:grab;touch-action:none}
+.t3d canvas{display:block;width:100%;height:100%}
+.t3d-msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-family:var(--display)}
+.scrub{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:12px 0 4px}
+.scrub input{flex:1;min-width:220px;accent-color:#e0b44c}
+.readout{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums;color:#e9e4d8;min-width:230px}
+.credit{font-size:13px;color:var(--muted);margin:4px 0 0}
+@media (max-width:760px){.t3d{height:400px}}
+/* chapters */
+.after{max-width:40em;margin:0 0 36px} .after h2{font-size:36px;margin-bottom:12px} .after p{font-size:19px;margin:0 0 14px}
+.ifgo{margin-top:40px;border-top:3px solid #2a2219;padding-top:14px;max-width:46em} .ifgo-intro{font-size:16px;color:#5b4e40;margin:0 0 12px} .ifgo h3{font-family:var(--display);font-weight:700;font-size:24px;margin:0 0 8px} .ifgo ul{margin:0;padding-left:20px;display:grid;gap:8px;font-size:17px}
+.todo{display:inline-block;border:1.5px dashed currentColor;border-radius:4px;padding:6px 10px;font-style:italic;opacity:.8;font-size:16px}
+.ptime{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums;margin-right:4px}
+.lostfig{margin:28px 0 0} .lostfig img{width:100%;border-radius:6px}
+.ch{background:var(--bg);color:var(--fg);padding:64px 0 56px;transition:background .3s}
+.z-night{--bg:#0c1220;--fg:#e9e4d8;--muted:#9aa0ad;--acc:var(--sign-ochre);--cap:#a8acb6}
+.z-dawn{--bg:#231b2c;--fg:#f2e7da;--muted:#b6a7a7;--acc:#f0904f;--cap:#c3b3ad}
+.z-sand{--bg:#d9c7a3;--fg:#33251a;--muted:#6e5a44;--acc:#8a3f17;--cap:#5d4a36}
+.z-sage{--bg:#c4c9ab;--fg:#232819;--muted:#56604a;--acc:#6f4a17;--cap:#4a5240}
+.z-pine{--bg:#1d3328;--fg:#e7eee6;--muted:#a7bbaa;--acc:var(--sign-ochre);--cap:#b3c4b5}
+.z-snow{--bg:#e6edf1;--fg:#182935;--muted:#4f6574;--acc:var(--ice);--cap:#4b5f6c}
+.z-rime{--bg:#d6e3ec;--fg:#142533;--muted:#46606f;--acc:#1f5a85;--cap:#425a68}
+.z-summit{--bg:#f6f9fb;--fg:#10243a;--muted:#4d6275;--acc:#1f4e8c;--cap:#4a5e70}
+.z-dusk{--bg:#2a2335;--fg:#efe5ea;--muted:#b8a8b5;--acc:#e8a07e;--cap:#c4b3bd}
+.chead{display:grid;grid-template-columns:240px 1fr;gap:28px;align-items:start;margin-bottom:28px}
+.altblock{display:flex;flex-direction:column;gap:4px;border-top:3px solid var(--acc);padding-top:12px}
+.badge{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--sign-wood);color:var(--sign-ochre);font-family:var(--display);font-weight:700;font-size:17px;border:2px solid var(--sign-ochre)}
+.alt{font-family:var(--display);font-weight:700;font-size:clamp(44px,6vw,64px);line-height:1;color:var(--acc);margin-top:8px}
+.alt small{font-size:.4em;font-weight:500;color:var(--muted)}
+.meta{font-family:var(--display);font-size:16px;color:var(--muted)}
+.ctext h2{font-size:clamp(28px,4vw,40px);line-height:1.1;margin-bottom:12px}
+.ctext p{margin:0;max-width:38em;font-size:19px}
+.gallery{display:grid;gap:10px;grid-template-columns:repeat(3,1fr)}
+.gallery figure{margin:0}
+.gallery img{width:100%;height:280px;object-fit:cover;border-radius:5px}
+.gallery .lead{grid-column:span 2;grid-row:span 2}
+.gallery .lead img{height:570px}
+.g2{grid-template-columns:1fr 1fr} .g2 .lead{grid-column:auto;grid-row:auto} .g2 img,.g2 .lead img{height:520px}
+.g3 .lead img{height:570px}
+.g4,.g5{grid-template-columns:repeat(4,1fr)} .g4 .lead{grid-column:span 2;grid-row:span 2} .g4 .ph:nth-child(4){grid-column:span 2} .g5 .lead{grid-column:span 2;grid-row:span 2}
+figcaption{font-size:14px;color:var(--cap);padding:6px 2px 0;line-height:1.4}
+/* epilogue */
+.epi{background:#efe8da;color:#2a2219;padding:64px 0 40px}
+.epi .grid{display:grid;grid-template-columns:1.2fr 1fr;gap:32px;align-items:center}
+.epi img{border-radius:6px;width:100%;height:420px;object-fit:cover}
+.epi h2{font-size:36px;margin-bottom:12px}
+.epi dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:16px 0 0;font-size:17px}
+.epi dt{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums}
+.epi dd{margin:0;color:#5b4e40}
+.note{font-size:14px;color:#6b5f52;margin-top:34px;border-top:1px solid #d6ccbb;padding-top:14px;max-width:52em}
+/* altimeter */
+.altimeter{position:fixed;top:14px;right:14px;z-index:5;background:var(--sign-wood);color:var(--sign-ochre);border:2px solid var(--sign-ochre);border-radius:6px;padding:6px 12px;font-family:var(--display);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.altimeter span{color:#e9dcc0;font-weight:500;margin-left:8px}
+a:focus-visible{outline:3px solid var(--sign-ochre);outline-offset:2px}
+@media (max-width:760px){
+  body{font-size:17px}
+  .chead{grid-template-columns:1fr;gap:14px}
+  .gallery,.g4,.g5{grid-template-columns:1fr 1fr} .g4 .ph:nth-child(4){grid-column:auto}
+  .gallery .lead,.g4 .lead,.g5 .lead{grid-column:span 2;grid-row:auto}
+  .gallery .lead img,.g3 .lead img{height:360px} .gallery img{height:200px} .g2 img,.g2 .lead img{height:300px}
+  .g2 .lead{grid-column:auto}
+  .epi .grid{grid-template-columns:1fr} .epi img{height:300px}
+  .altimeter{font-size:13px;padding:4px 9px}
+}
+</style>
+</head>
+<body>
+<div class="altimeter" id="altimeter" aria-live="polite">470 ft<span>4:42 am</span></div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="dateline">Friday, 20 November 2026 · Palm Springs, California</div>
+    <h1>Cactus <span class="to">to</span> Clouds</h1>
+    <div class="lede">
+      <p>Four minutes. That was my margin when I walked out of the pines into Long Valley at 10:26 a.m., 8,380 feet up and 10.5 miles from the Palm Springs Art Museum. The rule I had set days earlier was simple: if I wasn't at the ranger station by 10:30, I would buy a one-way ticket and ride the tram down.</p>
+      <p>Behind me were nearly 7,900 vertical feet of switchbacks, granite and chaparral, five hours and 44 minutes of them. Ahead lay almost six more miles to the 10,834-foot summit of Mount San Jacinto, on a trail that a storm the day before had glazed with ice.</p>
+      <p>The SFA conference in Palm Springs was the excuse. There was no deeper reason than that: a chance to do something beautiful and challenging, and to come home with an accomplishment. For months before the trip I wasn't sure I would make it out at all, so the hike became a way to set aside the worries of the day-to-day.</p>
+      <p>It also had a precedent. Another conference had sent me to British Columbia, where I drove myself to the Porteau Cove trailhead on the Howe Sound Crest Trail and hiked south to Magnesia Meadows and back. With less climbing and fewer miles, it was in some ways harder than Cactus to Clouds: alone in the rainforest, with rain dripping all day and fog swirling in the wind over the heights I was headed for, never sure what I would run into. I hurried back and still lost the race with the dark. That day cemented the idea of doing Cactus to Clouds, and, as it turned out, the two hikes would share a race against the clock.</p>
+    </div>
+    <aside class="origin"><span class="origin-k">How it started</span><p>On March 25, 2025, The New York Times ran Dina Mishev&rsquo;s <a href="https://www.nytimes.com/2025/03/25/travel/cactus-to-clouds-hike-palm-springs.html">&ldquo;22 Miles on Foot, 10 Minutes on a Tram: An &lsquo;Extraordinary&rsquo; Day Hike.&rdquo;</a> The next morning I sent it to a friend with one line: &ldquo;SFA 2026 will be in Palm Springs. We must do this hike.&rdquo;</p></aside>
+    <div class="diptych">
+      <figure><img src="img/0838b.jpg" style="object-position:50% 60%" alt="Barrel cactus among rocks under a starry pre-dawn sky"><figcaption><b>Cactus</b>5:20 am, near the picnic tables</figcaption></figure>
+      <figure><img src="img/0920.jpg" alt="Sea of clouds seen from San Jacinto Peak"><figcaption><b>Clouds</b>10,834 ft, 2:02 pm on San Jacinto Peak</figcaption></figure>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>16.3 mi</b><span>Distance, museum to summit</span></div>
+      <div class="stat"><b>9 h 20 min</b><span>Time, museum to summit</span></div>
+      <div class="stat"><b>10,360 ft</b><span>Net climb, museum to summit</span></div>
+      <div class="stat"><b>21.6 mi</b><span>Distance, museum to tram</span></div>
+      <div class="stat"><b>11 h 47 min</b><span>Time, museum to tram</span></div>
+    </div>
+  </div>
+</header>
+
+<section class="route" aria-labelledby="routeh">
+  <div class="wrap">
+    <h2 id="routeh">The route</h2>
+    <p class="sub">Up the Skyline Trail to Long Valley, on to the summit through Round Valley and Wellman Divide, then back down the same icy trail to the tram. Numbers match the chapters below.</p>
+    <img class="mapimg" src="img/map.jpg" alt="Map of the route from Palm Springs west to San Jacinto Peak with chapter markers">
+    <div class="legend"><span><i style="background:var(--ember)"></i>The climb, 4:42 am to 2:02 pm</span><span><i style="background:var(--ice)"></i>Descent to the tram, 2:19 to 4:29 pm</span></div>
+    <svg id="profile" viewBox="0 0 1000 300" role="img" aria-label="Elevation profile in feet over 21.6 miles, from 470 ft at the museum to 10,834 ft at the summit, then down to the Mountain Station at 8,516 ft"></svg>
+
+
+  </div>
+</section>
+
+<section class="ch z-night" id="ch1" data-alt="470" data-time="4:42 am">
+  <div class="wrap">
+    <header class="chead">
+      <div class="altblock"><span class="badge">1</span><span class="alt">470<small> ft</small></span><span class="meta">4:42 am · mile 0</span></div>
+      <div class="ctext"><h2>Headlamps at the museum</h2><p>My Uber driver stopped haltingly at the side of the road in front of the Palm Springs Art Museum, unsure whether there was a better place to let a passenger out at 4:40 in the morning. The museum barely registered. What I noticed were two other hikers walking toward the dark hills behind it, and at that hour there is only one place anyone is going from there.</p><p>I started my watch at 4:42, twelve minutes behind the schedule I had worked out over the previous week, and I wasn't worried. I was excited, and I thought I had plenty of buffer. Within a few switchbacks, Palm Springs had spread out below me, a grid of lights running to the edge of the valley.</p><p>To save battery, I wasn't following the route on my phone, only the white paint blazes, and I lost them almost at once. I kept going past a switchback onto a side trail until I ran into a graffitied rock, checked the map and turned around. I stepped back onto the trail just as the two hikers who had started when I did, climbing a little slower, came up it.</p><p>By the picnic tables, about a mile up, I was concentrating on every blaze. I had started off in the right direction, but the sign at the junction named a trail other than the Skyline, and that was enough to make me doubt it. I followed what I took for a blaze painted on one of the picnic tables, onto a trail heading the other way, until the blazes ran out. I pulled out the map beside a barrel cactus and walked back to the tables.</p><p>The detours, four in all, had cost me about 12 minutes. From then on, I was doing arithmetic.</p></div>
+    </header>
+    <div class="gallery g3"><figure class="ph lead"><img src="img/0834.jpg" alt="The memorial sign at the start of the Skyline." loading="eager"><figcaption><span class="ptime">4:40 am</span> The memorial sign at the start of the Skyline.</figcaption></figure><figure class="ph"><img src="img/0836.jpg" alt="At the Museum Trailhead board, ready to go." loading="lazy"><figcaption><span class="ptime">4:41 am</span> At the Museum Trailhead board, ready to go.</figcaption></figure><figure class="ph"><img src="img/0837.jpg" alt="Palm Springs from the first switchbacks." loading="lazy"><figcaption><span class="ptime">5:01 am</span> Palm Springs from the first switchbacks.</figcaption></figure></div>
+    <figure class="lostfig"><img src="img/lost.jpg" alt="Close-up map of the first mile showing four short detours off the trail in the dark, labeled with the time each cost"><figcaption>Where I lost the trail in the dark. Blue: the reference GPX route. Orange: my track. Red: the four detours, labeled with the clock time and the minutes each one cost.</figcaption></figure>
+  </div>
+</section>
+<section class="ch z-dawn" id="ch2" data-alt="2,620" data-time="6:15 am">
+  <div class="wrap">
+    <header class="chead">
+      <div class="altblock"><span class="badge">2</span><span class="alt">2,620<small> ft</small></span><span class="meta">6:15 am · mile 2.9</span></div>
+      <div class="ctext"><h2>Blue hour</h2><p>Barrel cactus and yucca appeared one at a time in the headlamp beam. Back on the right trail, I looked up and saw the two hikers’ headlamps flashing behind a rock far above. At 5:49 I stood behind that same rock and looked back at the city. A few minutes later I caught up with them, and we walked together for 15 or 20 minutes. They had driven in from Los Angeles, and for one of them this was the third attempt: the first had ended at the tram, the second was a solo ascent. They talked about how much easier the route is when you know it, and they didn’t think I would make it to the bottom of the tram by 4:30. Then I pushed on to get back on pace.</p><p>The sunrise was beautiful and gentle, the sun gathering behind the Santa Rosa Mountains and giving the morning a balmy feel. With daylight, staying on the trail got easier. The night had passed quickly, and the greener stretches higher up would not have to be hiked in the dark. I passed Rescue Box 1, at about 2,450 feet, a few minutes after six.</p></div>
+    </header>
+    <div class="gallery g6"><figure class="ph lead"><img src="img/0840.jpg" alt="Barrel cactus by flash, where I stopped to check the map on the wrong trail." loading="eager"><figcaption><span class="ptime">5:25 am</span> Barrel cactus by flash, where I stopped to check the map on the wrong trail.</figcaption></figure><figure class="ph"><img src="img/0843.jpg" alt="Blue hour over the valley." loading="lazy"><figcaption><span class="ptime">5:33 am</span> Blue hour over the valley.</figcaption></figure><figure class="ph"><img src="img/0845.jpg" alt="The city from behind the rock where I had seen their headlamps." loading="lazy"><figcaption><span class="ptime">5:49 am</span> The city from behind the rock where I had seen their headlamps.</figcaption></figure><figure class="ph"><img src="img/0848.jpg" alt="First light along the horizon." loading="lazy"><figcaption><span class="ptime">5:57 am</span> First light along the horizon.</figcaption></figure><figure class="ph"><img src="img/0849.jpg" alt="The two hikers from Los Angeles, just before I caught up." loading="lazy"><figcaption><span class="ptime">5:57 am</span> The two hikers from Los Angeles, just before I caught up.</figcaption></figure><figure class="ph"><img src="img/0851.jpg" alt="Yucca at sunrise." loading="lazy"><figcaption><span class="ptime">6:14 am</span> Yucca at sunrise.</figcaption></figure></div>
+  </div>
+</section>
+<section class="ch z-sand" id="ch3" data-alt="5,390" data-time="8:14 am">
+  <div class="wrap">
+    <header class="chead">
+      <div class="altblock"><span class="badge">3</span><span class="alt">5,390<small> ft</small></span><span class="meta">8:14 am · mile 7.1</span></div>
+      <div class="ctext"><h2>The never-ending ridge</h2><p>Above Rescue Box 1 the Skyline settles into its long middle: ridge after rocky ridge, each one looking like the last. At 8:03 a painted rock announced Palm Springs, 5 mi, which made the progress feel slower than it was.</p><p>At Rescue Box 2, at 8:12 and 5,370 feet, the math was not encouraging. The updated estimates put me at Flat Rock by 8:40 and at Long Valley right at the 10:30 cutoff. I tried to go faster, and I am not sure I did. My legs felt sluggish, the lower calves and Achilles pulling from the constant uphill. I stopped only briefly, for photos, water and food, once for sunscreen and once for a bandage to head off a blister.</p><p>I didn't skimp on fuel: about 200 calories an hour of breakfast bars, stroopwafels and beef sticks, sipping water and electrolytes throughout.</p></div>
+    </header>
+    <div class="gallery g4"><figure class="ph lead"><img src="img/0853.jpg" alt="A granite fin on the ridge." loading="eager"><figcaption><span class="ptime">6:34 am</span> A granite fin on the ridge.</figcaption></figure><figure class="ph"><img src="img/0859.jpg" alt="The painted rock: Palm Springs, 5 mi." loading="lazy"><figcaption><span class="ptime">8:03 am</span> The painted rock: Palm Springs, 5 mi.</figcaption></figure><figure class="ph"><img src="img/0860.jpg" alt="Rescue Box 2, covered in stickers." loading="lazy"><figcaption><span class="ptime">8:12 am</span> Rescue Box 2, covered in stickers.</figcaption></figure><figure class="ph"><img src="img/0863.jpg" alt="At Rescue Box 2, with the crags ahead." loading="lazy"><figcaption><span class="ptime">8:12 am</span> At Rescue Box 2, with the crags ahead.</figcaption></figure></div>
+  </div>
+</section>
+<section class="ch z-sage" id="ch4" data-alt="5,910" data-time="8:37 am">
+  <div class="wrap">
+    <header class="chead">
+      <div class="altblock"><span class="badge">4</span><span class="alt">5,910<small> ft</small></span><span class="meta">8:37 am · mile 8.0</span></div>
+      <div class="ctext"><h2>Flat Rock and the steep part</h2><p>Just before Flat Rock I caught up with another hiker, who had started a little after 3 a.m. We traded weather news. I told him about the trail report’s update the night before, and he told me about his calls with the rangers: the first, a day earlier, advising against going because a rescue on an icy Traverse would be difficult, and a later one giving the all clear.</p><p>Flat Rock, a granite slab at 5,910 feet, is where the Skyline stops being a grind and becomes a climb. I got there at 8:35, five minutes inside the estimate, ate, drank and looked up: about 2,500 feet of climbing in the next 2.2 miles, past granite walls and dried agave stalks toward Coffman's Crag.</p><p>At 9:34 I reached what I took to be the Traverse and was happy to see it. I expected that cutting across the slope would ease the climbing. It didn't last long.</p></div>
+    </header>
+    <div class="gallery g3"><figure class="ph lead"><img src="img/0870.jpg" alt="Flat Rock." loading="eager"><figcaption><span class="ptime">8:35 am</span> Flat Rock.</figcaption></figure><figure class="ph"><img src="img/0867.jpg" alt="Granite walls across the canyon." loading="lazy"><figcaption><span class="ptime">8:17 am</span> Granite walls across the canyon.</figcaption></figure><figure class="ph"><img src="img/0868.jpg" alt="A dried agave stalk." loading="lazy"><figcaption><span class="ptime">8:33 am</span> A dried agave stalk.</figcaption></figure></div>
+  </div>
+</section>
+<section class="ch z-pine" id="ch5" data-alt="8,380" data-time="10:18 am">
+  <div class="wrap">
+    <header class="chead">
+      <div class="altblock"><span class="badge">5</span><span class="alt">8,380<small> ft</small></span><span class="meta">10:18 am · mile 10.2</span></div>
+      <div class="ctext"><h2>Into the pines</h2><p>Pines took over near the top of the Skyline, and the view dropped straight down to the desert floor, about 7,500 feet below. Below Grubb's Notch the route-finding was a real pain. I had the GPS map on by then, but the position wasn't accurate enough: again and again I found myself running parallel to the mapped trail, above it or below, and couldn't find it when I tried to cut straight across. When I did find it, it was easy to follow until new boulders blocked the way with no obvious line past them, and getting around and over them took full range-of-motion moves and energy I didn't want to spend.</p><p>My track shows I was never more than about 90 feet from the trail, so I kept doing what worked: gaining altitude while staying close to it. At 10:18 the steep grade suddenly gave way to a flat clearing, with a service road running left to right toward the tram and the ranger station. I was quite relieved.</p></div>
+    </header>
+    <div class="gallery g2"><figure class="ph lead"><img src="img/0873.jpg" alt="The desert floor, about 7,500 ft below." loading="eager"><figcaption><span class="ptime">9:59 am</span> The desert floor, about 7,500 ft below.</figcaption></figure><figure class="ph"><img src="img/0876.jpg" alt="Below Grubb’s Notch." loading="lazy"><figcaption><span class="ptime">10:00 am</span> Below Grubb’s Notch.</figcaption></figure></div>
+  </div>
+</section>
+<section class="ch z-pine" id="ch6" data-alt="8,380" data-time="10:26 am">
+  <div class="wrap">
+    <header class="chead">
+      <div class="altblock"><span class="badge">6</span><span class="alt">8,380<small> ft</small></span><span class="meta">10:26 am · mile 10.5</span></div>
+      <div class="ctext"><h2>Long Valley, four minutes to spare</h2><p>I was happy to have made the cutoff, though it was my own rule, and as turnaround rules go it was too strict. The tram, my way out, was right there, so even arriving later I could have pushed on at least to Wellman Divide. I never seriously considered riding down. It would have had to be well past 10:30 for me to give up on the summit, and even then I would probably have hiked on through the high country and planned to be back at the tram in time to get down by 4:30. The only thing on my mind was the Uber I had booked for 4:30 at the bottom. Update it, or keep going? I kept going.</p><p>The stop started with a conversation with the ranger while I filled out the day-use wilderness permit. I mentioned that I had started at 4:30 and asked whether I was making good time. I was, the ranger said, which gave me the confidence to continue. Could I make the top by 1 p.m.? That would be a really good time, came the answer. It turned out to be a little optimistic: the summit took me three hours, not two and a half.</p><p>The rest of the 31 minutes went to a bathroom break, layers and water. I had worn only a long-sleeve sun shirt since the trailhead; now a midweight wool base layer went on under it. The ranger station is the first water on the route, but the tap behind it was a trickle. I had gone through more than 2 liters of water and electrolyte mix, and I refilled my hydration bladder and two half-liter San Pellegrino bottles, mixing in electrolytes. At 10:57 I set off for the summit.</p></div>
+    </header>
+    <div class="gallery g2"><figure class="ph lead"><img src="img/0880.jpg" alt="Long Valley Ranger Station." loading="eager"><figcaption><span class="ptime">10:57 am</span> Long Valley Ranger Station.</figcaption></figure><figure class="ph"><img src="img/0882.jpg" alt="Permit done, ready for the second half." loading="lazy"><figcaption><span class="ptime">10:58 am</span> Permit done, ready for the second half.</figcaption></figure></div>
+  </div>
+</section>
+<section class="ch z-snow" id="ch7" data-alt="9,080" data-time="12:03 pm">
+  <div class="wrap">
+    <header class="chead">
+      <div class="altblock"><span class="badge">7</span><span class="alt">9,080<small> ft</small></span><span class="meta">12:03 pm · mile 13.1</span></div>
+      <div class="ctext"><h2>Snow line</h2><p>Thursday's storm had brought rain all the way to the summit, and freezing rain had turned the thin old snow above 9,000 feet into ice. The first frozen puddles appeared just before the start of the Round Valley Trail, and from there most of the way through Round Valley was ice and crusted snow. My trail runners gripped better than I expected, so I kept the microspikes in my pack. The windproof shell went on at the trail junction below Round Valley, at 11:42. It took an hour to reach Round Valley itself, at 12:03, and another 40 minutes to Wellman Divide, at 9,690 feet, where a sign put the summit 2.7 miles away. The wind there brought out my gloves and hat.</p></div>
+    </header>
+    <div class="gallery g5"><figure class="ph lead"><img src="img/0884.jpg" alt="Snow and ice on the way to Round Valley." loading="eager"><figcaption><span class="ptime">11:23 am</span> Snow and ice on the way to Round Valley.</figcaption></figure><figure class="ph"><img src="img/0885.jpg" alt="The junction below Round Valley, where the windproof shell went on." loading="lazy"><figcaption><span class="ptime">11:42 am</span> The junction below Round Valley, where the windproof shell went on.</figcaption></figure><figure class="ph"><img src="img/0891.jpg" alt="Layered up at Round Valley." loading="lazy"><figcaption><span class="ptime">11:57 am</span> Layered up at Round Valley.</figcaption></figure><figure class="ph"><img src="img/0894.jpg" alt="Ice-coated firs at Wellman Divide." loading="lazy"><figcaption><span class="ptime">12:40 pm</span> Ice-coated firs at Wellman Divide.</figcaption></figure><figure class="ph"><img src="img/0899.jpg" alt="Wellman Divide: 2.7 miles to the peak." loading="lazy"><figcaption><span class="ptime">12:42 pm</span> Wellman Divide: 2.7 miles to the peak.</figcaption></figure></div>
+  </div>
+</section>
+<section class="ch z-rime" id="ch8" data-alt="10,050" data-time="1:14 pm">
+  <div class="wrap">
+    <header class="chead">
+      <div class="altblock"><span class="badge">8</span><span class="alt">10,050<small> ft</small></span><span class="meta">1:14 pm · mile 15.2</span></div>
+      <div class="ctext"><h2>Glazed in ice</h2><p>A few minutes before 1, I passed a hiker from San Diego who was doing the summit from the tram.</p><p>Above Wellman Divide every tree wore a coat of clear ice from Thursday's freezing rain, and the trail alternated between thin snow and ice. A bad slip just after I left the divide settled the question of the microspikes. Once they were on, my traction and speed were far better, even with their weight on my feet instead of in my pack. In hindsight, I should have put them on as soon as I turned onto the Round Valley Trail.</p><p>To the south, clouds had pooled in the valleys below the ridge. That morning at 8:20 the summit weather station had read 17°F, with a wind chill of −1.5°F. Above the divide, the only place besides the summit where the wind was blowing, ravens made their presence known, as a lone raven had at Magnesia Meadows the year before, though that one had been far more curious about me and my food. Around 1:30, with clouds pooling to the south behind me, I found cell service and canceled the Uber. Somewhere near the top I ran out of bars and switched to trail mix.</p></div>
+    </header>
+    <div class="gallery g4"><figure class="ph lead"><img src="img/0901.jpg" alt="Ice on every needle." loading="eager"><figcaption><span class="ptime">12:53 pm</span> Ice on every needle.</figcaption></figure><figure class="ph"><img src="img/0903.jpg" alt="Looking back down the icy trail I had just climbed." loading="lazy"><figcaption><span class="ptime">1:20 pm</span> Looking back down the icy trail I had just climbed.</figcaption></figure><figure class="ph"><img src="img/0907.jpg" alt="Clouds pooled over the ranges to the south." loading="lazy"><figcaption><span class="ptime">1:29 pm</span> Clouds pooled over the ranges to the south.</figcaption></figure><figure class="ph"><img src="img/0912.jpg" alt="Almost there." loading="lazy"><figcaption><span class="ptime">1:30 pm</span> Almost there.</figcaption></figure></div>
+  </div>
+</section>
+<section class="ch z-summit" id="ch9" data-alt="10,834" data-time="2:02 pm">
+  <div class="wrap">
+    <header class="chead">
+      <div class="altblock"><span class="badge">9</span><span class="alt">10,834<small> ft</small></span><span class="meta">2:02 pm · mile 16.3</span></div>
+      <div class="ctext"><h2>San Jacinto Peak</h2><p>At Long Valley the ranger had warned me about a rock scramble up the very top. I heard 300 feet; it was more like 30, unless he meant distance. When the scramble started, I knew the summit was close, and I hoped the point above me wasn’t a false summit. It wasn’t. The scramble was complicated only by the spikes: I tried not to step on bare rock and looked instead for ice or snow on the boulders. The last move was a hop onto a boulder while crouching under fir boughs heavy with ice, which brought down a shower of icicles.</p><p>I reached San Jacinto Peak at 2:02 p.m., 9 hours 20 minutes after leaving the museum and 10,360 feet above it. Stepping onto it was less a relief than a sense of the day coming together as planned; the relief had started below, at the scramble and the last trail fork. It was nice to be up right at 2, but I knew I couldn’t linger.</p><p>With the summit boulders slick and a hard wind blowing below freezing, there wasn’t much to do but stay in one spot near the sign, take in the views and film. To the west a sea of clouds covered everything below the mountains, and to the east the Coachella Valley, where the day began, lay clear in the sun. I took off one glove to work the phone, taking pictures and sending a satellite message update, and felt the cold right away. There was no sound but the wind.</p></div>
+    </header>
+    <div class="gallery g4"><figure class="ph lead"><img src="img/0917.jpg" alt="San Jacinto Peak, 10,834 ft." loading="eager"><figcaption><span class="ptime">2:05 pm</span> San Jacinto Peak, 10,834 ft.</figcaption></figure><figure class="ph"><img src="img/0920.jpg" alt="A sea of clouds." loading="lazy"><figcaption><span class="ptime">2:05 pm</span> A sea of clouds.</figcaption></figure><figure class="ph"><img src="img/0923.jpg" alt="Looking east toward the desert." loading="lazy"><figcaption><span class="ptime">2:06 pm</span> Looking east toward the desert.</figcaption></figure><figure class="ph"><img src="img/0926.jpg" alt="Wind-shaped ice." loading="lazy"><figcaption><span class="ptime">2:06 pm</span> Wind-shaped ice.</figcaption></figure></div>
+  </div>
+</section>
+<section class="ch z-summit" id="ch10" data-alt="10,720" data-time="2:19 pm">
+  <div class="wrap">
+    <header class="chead">
+      <div class="altblock"><span class="badge">10</span><span class="alt">10,720<small> ft</small></span><span class="meta">2:19 pm · mile 16.4</span></div>
+      <div class="ctext"><h2>The stone shelter</h2><p>Just below the summit stands an old stone shelter. On my way back down I met the hiker from San Diego there again, and we took photos of each other with the shelter behind us. At 2:19 I started down.</p></div>
+    </header>
+    <div class="gallery g3"><figure class="ph lead"><img src="img/0934.jpg" alt="The summit shelter." loading="eager"><figcaption><span class="ptime">2:23 pm</span> The summit shelter.</figcaption></figure><figure class="ph"><img src="img/0933.jpg" alt="Inside the shelter." loading="lazy"><figcaption><span class="ptime">2:22 pm</span> Inside the shelter.</figcaption></figure><figure class="ph"><img src="img/0941.jpg" alt="In front of the shelter, photographed by the hiker from San Diego." loading="lazy"><figcaption><span class="ptime">2:24 pm</span> In front of the shelter, photographed by the hiker from San Diego.</figcaption></figure></div>
+  </div>
+</section>
+<section class="ch z-dusk" id="ch11" data-alt="8,516" data-time="4:29 pm">
+  <div class="wrap">
+    <header class="chead">
+      <div class="altblock"><span class="badge">11</span><span class="alt">8,516<small> ft</small></span><span class="meta">4:29 pm · mile 21.6</span></div>
+      <div class="ctext"><h2>Down at dusk</h2><p>The descent felt easy. I could tell I could go faster, but my legs, with the whole day’s fatigue in them, decided they didn’t want to, and I didn’t press. I knew the way down would fly by and that I would be back at the tram between 4:10 and 4:30. It was 5.2 miles in 2 hours 10 minutes, back through Wellman Divide and Round Valley to Long Valley.</p><p>About 20 minutes in, on one of the switchbacks across the slopes facing south-southeast, I met the hiker from Flat Rock coming up. He asked how far the summit was. Forty minutes, I guessed, since it had taken me 20 to come down, and he pushed on. I never saw the two hikers from Los Angeles on the way down, and I suspect they took the tram. By my count, only four people reached the summit that day: the author of the San Jacinto Trail Report, who had been up that morning, the hiker from San Diego, the hiker from Flat Rock and me.</p><p>The spikes stayed on through the summit and most of the way down. I took them off not long before the Round Valley Trail rejoined the trail to the tram, on a stretch clear of ice that I took for the end of it. It wasn’t, and I slipped a couple of times before I was low enough to be clear of it. Trail runners that had gripped well enough on the way up were far worse on the same ice going down.</p><p>Just before the ranger station I took one more wrong turn, a minute down one of the Long Valley trails before I realized it was heading the wrong way, and hopped back toward a hiker I could see returning to the tram. We met at the permit box, where I dropped off my permit. He had an annual tram pass and hiked up here every week, and we talked about Cactus to Clouds and its shorter version, Cactus to Crowds, which ends at the tram instead of the summit, about tram logistics, and about why I had come from the direction of a trail that takes the long way around to the fork between the Round Valley Trail and the trail to the tram.</p><p>I reached the Mountain Station at 4:29 p.m., about ten minutes before sunset. We rode down together until the rotating floor swung him away from my spot in the center, with the car full of people singing along to “I Will Survive.” I had booked a new ride as the tram descended, not knowing whether it was coming; at the bottom he told me the Valley Station has Wi-Fi, which is how I found out. The hikers from Los Angeles had been right: it was nearly 5 p.m. when I reached the bottom.</p></div>
+    </header>
+    <div class="gallery g3"><figure class="ph lead"><img src="img/0943c.jpg" alt="Returning the permit at Long Valley." loading="eager"><figcaption><span class="ptime">4:20 pm</span> Returning the permit at Long Valley.</figcaption></figure><figure class="ph"><img src="img/0946.jpg" alt="The tram descending at dusk." loading="lazy"><figcaption><span class="ptime">4:51 pm</span> The tram descending at dusk.</figcaption></figure><figure class="ph"><img src="img/0948.jpg" alt="Back at the Valley Station." loading="lazy"><figcaption><span class="ptime">4:59 pm</span> Back at the Valley Station.</figcaption></figure></div>
+  </div>
+</section>
+<section class="epi">
+  <div class="wrap">
+    <div class="after"><h2>Afterward</h2><p>I hurried back to La Quinta for the conference’s gala dinner. After a day like that I had no wish to put on a dinner jacket, but I was looking forward to the meal, and to catching up with the friends at the conference who knew I had gone up. After dinner I was too tired to do much of anything else.</p><p>The next morning brought a big buffet breakfast at the hotel and a chance to catch up with the friend I had sent the article to back in March 2025, who was taking the family to Joshua Tree right after. Then came one last ride, to the airport, with the mountain framed in the windshield.</p></div>
+    <div class="grid">
+      <figure style="margin:0"><img src="img/0953.jpg" alt="San Jacinto rising above the road"><figcaption style="color:#6b5f52"><span class="ptime">11:23 am</span> San Jacinto through the windshield on the way to the airport, the next morning.</figcaption></figure>
+      <div>
+        <h2>The day in numbers</h2>
+        <dl>
+          <dt>4:42 am</dt><dd>Start, Palm Springs Art Museum, 470 ft</dd>
+          <dt>10:26 am</dt><dd>Long Valley, 4 minutes before the cutoff</dd>
+          <dt>2:02 pm</dt><dd>San Jacinto Peak, 10,834 ft</dd>
+          <dt>4:29 pm</dt><dd>Mountain Station, 8,516 ft</dd>
+          <dt>10,360 ft</dt><dd>Net climb, museum to summit</dd>
+          <dt>11,900 ft</dt><dd>Climbing recorded by the watch, including real dips in the trail and altimeter noise</dd>
+          <dt>21.6 mi</dt><dd>Distance, museum to tram</dd>
+          <dt>~4,900</dt><dd>Active calories</dd>
+        </dl>
+      </div>
+    </div>
+    <section class="ifgo" aria-labelledby="ifgo-h">
+      <h3 id="ifgo-h">If you go</h3>
+      <p class="ifgo-intro">These notes are from my day, Friday, November 20, 2026: cool and clear, the day after a storm. It was around 50°F at the trailhead at 4:40 a.m.; at 8:20 that morning the summit station read 17°F, with a wind chill of −1.5°F. Expect different conditions in other seasons.</p>
+      <ul>
+        <li><b>Start:</b> the Museum Trail begins just north of the Palm Springs Art Museum, 101 N Museum Dr. The hike ends at the top of the Palm Springs Aerial Tramway, so plan the ride down and a way back from the Valley Station.</li>
+        <li><b>Getting there and back:</b> I booked an Uber Reserve for a 4 a.m. pickup. For the return, book from the tram on the way down: there is no cell service at the Valley Station, but there is Wi-Fi.</li>
+        <li><b>Tram:</b> a one-way ticket down is sold at the Mountain Station.</li>
+        <li><b>Permit:</b> fill out the free day-use wilderness permit at the Long Valley Ranger Station before heading to the summit, and drop it in the box there on the way back.</li>
+        <li><b>Water and food:</b> there is no water for the first 10.5 miles; Long Valley is the first refill. On a cool day my intake was on the low side: a little over 2 liters to Long Valley and a little over 1 liter more to the tram, with three Liquid I.V. packets mixed in. I ate about 1,600 calories of breakfast bars, stroopwafels and beef sticks, roughly 200 an hour, and carried about 1,000 more in trail mix as a reserve. Next time I would lean more toward carbohydrates, as I would on a long run.</li>
+        <li><b>Conditions:</b> check the San Jacinto Trail Report (sanjacjon.com) the night before. On my day, Thursday’s storm had left ice: the first frozen puddles appeared just before the Round Valley Trail, around 8,600 feet, and from there to the summit the trail was mostly ice and crusted snow. In conditions like these, put microspikes on at the Round Valley Trail rather than waiting, and keep them on longer on the way down, since trail runners grip far worse on icy downhills.</li>
+        <li><b>Layers:</b> on this cool day, a long-sleeve sun shirt was enough to Long Valley. I added a midweight wool base layer there and a windproof shell at the trail junction below Round Valley, and put on gloves and a hat at Wellman Divide, where the wind started. On the summit it was blowing hard below freezing.</li>
+        <li><b>Time:</b> I set 10:30 at Long Valley as my turnaround. With the tram right there it could have been later, as long as you leave time to get back to the tram before dark, when the icy trail gets colder and harder.</li>
+      </ul>
+    </section>
+    <p class="note">Times, distances, elevations and detours come from my GPS watch recordings of the climb and the descent; the summit and Mountain Station elevations are the official 10,834 ft and 8,516 ft. Trail and summit weather conditions are from the <a href="https://sanjacjon.com/">San Jacinto Trail Report</a>, 20 November 2026. Inspired by Dina Mishev, <a href="https://www.nytimes.com/2025/03/25/travel/cactus-to-clouds-hike-palm-springs.html">&ldquo;22 Miles on Foot, 10 Minutes on a Tram: An &lsquo;Extraordinary&rsquo; Day Hike,&rdquo;</a> The New York Times, March 25, 2025. Photos are placed by the time they were taken.</p>
+  </div>
+</section>
+
+<script>
+(function(){
+  const P=[[0.0, 143], [0.1, 163], [0.2, 189], [0.31, 202], [0.42, 190], [0.52, 213], [0.62, 231], [0.73, 261], [0.83, 274], [0.93, 274], [1.04, 279], [1.14, 300], [1.25, 328], [1.35, 355], [1.45, 380], [1.55, 398], [1.67, 403], [1.77, 407], [1.88, 405], [1.99, 408], [2.09, 415], [2.2, 419], [2.3, 433], [2.4, 454], [2.51, 471], [2.62, 502], [2.73, 513], [2.84, 524], [2.95, 538], [3.05, 557], [3.15, 572], [3.25, 586], [3.36, 601], [3.47, 612], [3.58, 619], [3.68, 645], [3.79, 664], [3.9, 680], [4.0, 695], [4.1, 720], [4.21, 741], [4.32, 756], [4.42, 768], [4.52, 790], [4.63, 809], [4.73, 832], [4.84, 840], [4.94, 850], [5.04, 876], [5.15, 893], [5.25, 898], [5.36, 923], [5.47, 947], [5.58, 979], [5.68, 999], [5.79, 1028], [5.9, 1055], [6.0, 1071], [6.11, 1084], [6.22, 1099], [6.33, 1118], [6.43, 1128], [6.54, 1151], [6.65, 1163], [6.75, 1172], [6.86, 1185], [6.97, 1207], [7.08, 1219], [7.2, 1221], [7.3, 1231], [7.4, 1248], [7.5, 1267], [7.62, 1266], [7.73, 1286], [7.84, 1301], [7.95, 1316], [8.05, 1327], [8.16, 1343], [8.28, 1350], [8.38, 1372], [8.5, 1378], [8.6, 1372], [8.71, 1378], [8.81, 1378], [8.92, 1385], [9.03, 1373], [9.13, 1386], [9.23, 1401], [9.34, 1412], [9.44, 1426], [9.55, 1454], [9.66, 1474], [9.76, 1469], [9.87, 1490], [9.98, 1501], [10.08, 1519], [10.18, 1524], [10.29, 1511], [10.39, 1522], [10.5, 1546], [10.61, 1569], [10.72, 1584], [10.82, 1612], [10.92, 1614], [11.02, 1605], [11.12, 1591], [11.23, 1597], [11.33, 1622], [11.43, 1641], [11.54, 1664], [11.64, 1683], [11.74, 1692], [11.85, 1709], [11.96, 1719], [12.06, 1730], [12.16, 1734], [12.27, 1742], [12.37, 1754], [12.47, 1770], [12.58, 1785], [12.69, 1794], [12.79, 1802], [12.89, 1819], [12.99, 1835], [13.1, 1859], [13.2, 1880], [13.3, 1913], [13.41, 1937], [13.51, 1967], [13.62, 1992], [13.73, 2016], [13.83, 2039], [13.93, 2057], [14.04, 2083], [14.14, 2115], [14.25, 2123], [14.35, 2143], [14.45, 2168], [14.56, 2178], [14.66, 2201], [14.77, 2221], [14.87, 2238], [14.98, 2275], [15.08, 2284], [15.18, 2308], [15.29, 2326], [15.4, 2330], [15.5, 2344], [15.61, 2361], [15.71, 2376], [15.81, 2398], [15.91, 2435], [16.02, 2462], [16.12, 2484], [16.23, 2509], [16.33, 2537], [16.44, 2557], [16.55, 2551], [16.66, 2548], [16.76, 2554], [16.87, 2556], [16.98, 2554], [17.08, 2565], [17.18, 2552], [17.28, 2550], [17.39, 2548], [17.5, 2560], [17.61, 2553], [17.72, 2553], [17.83, 2559], [17.93, 2556], [18.04, 2557], [18.15, 2564], [18.25, 2565], [18.36, 2573], [18.46, 2578], [18.57, 2593], [18.67, 2606], [18.77, 2614], [18.87, 2625], [18.98, 2642], [19.08, 2653], [19.19, 2662], [19.29, 2673], [19.4, 2679], [19.51, 2692], [19.62, 2697], [19.72, 2706], [19.83, 2706], [19.93, 2722], [20.03, 2729], [20.14, 2732], [20.25, 2733], [20.35, 2738], [20.46, 2743], [20.57, 2756], [20.68, 2761], [20.79, 2755], [20.89, 2750], [21.0, 2754], [21.1, 2767], [21.21, 2779], [21.32, 2796], [21.43, 2813], [21.53, 2826], [21.63, 2838], [21.74, 2857], [21.85, 2868], [21.95, 2882], [22.06, 2893], [22.17, 2907], [22.27, 2922], [22.37, 2935], [22.48, 2946], [22.59, 2952], [22.7, 2954], [22.8, 2960], [22.91, 2962], [23.02, 2967], [23.12, 2974], [23.23, 2978], [23.34, 2985], [23.44, 2988], [23.55, 2993], [23.66, 2999], [23.76, 3003], [23.87, 3013], [23.97, 3027], [24.08, 3036], [24.18, 3040], [24.29, 3055], [24.39, 3062], [24.5, 3073], [24.6, 3083], [24.7, 3100], [24.81, 3109], [24.91, 3124], [25.02, 3140], [25.13, 3148], [25.23, 3161], [25.34, 3173], [25.45, 3183], [25.56, 3193], [25.66, 3201], [25.76, 3211], [25.86, 3222], [25.97, 3234], [26.07, 3249], [26.18, 3259], [26.28, 3287], [26.39, 3265], [26.49, 3246], [26.6, 3238], [26.7, 3223], [26.81, 3208], [26.91, 3195], [27.01, 3184], [27.12, 3177], [27.23, 3161], [27.34, 3152], [27.45, 3137], [27.55, 3127], [27.66, 3111], [27.77, 3094], [27.88, 3078], [27.99, 3069], [28.09, 3062], [28.2, 3049], [28.3, 3042], [28.41, 3033], [28.52, 3022], [28.63, 3006], [28.73, 3003], [28.84, 2998], [28.95, 2990], [29.05, 2990], [29.15, 2983], [29.25, 2980], [29.36, 2970], [29.46, 2961], [29.57, 2949], [29.68, 2937], [29.78, 2924], [29.88, 2907], [29.99, 2895], [30.1, 2880], [30.21, 2864], [30.31, 2850], [30.43, 2834], [30.54, 2818], [30.64, 2803], [30.74, 2794], [30.84, 2779], [30.95, 2764], [31.06, 2760], [31.16, 2761], [31.27, 2762], [31.37, 2753], [31.47, 2745], [31.58, 2735], [31.69, 2733], [31.8, 2727], [31.91, 2719], [32.02, 2710], [32.12, 2699], [32.23, 2690], [32.34, 2681], [32.44, 2677], [32.55, 2665], [32.65, 2653], [32.76, 2637], [32.86, 2630], [32.96, 2621], [33.07, 2613], [33.18, 2592], [33.28, 2579], [33.38, 2571], [33.49, 2570], [33.6, 2562], [33.71, 2560], [33.81, 2563], [33.91, 2555], [34.02, 2557], [34.13, 2557], [34.24, 2551], [34.35, 2552], [34.45, 2562], [34.56, 2574], [34.66, 2587]], split=26.28;
+  const cps=[[1, 0.0, 143], [2, 4.6, 798], [3, 11.4, 1644], [4, 12.8, 1802], [5, 16.3, 2527], [6, 16.9, 2554], [7, 21.1, 2767], [8, 24.4, 3063], [9, 26.3, 3284], [10, 26.4, 3266], [11, 34.7, 2595]];
+  const svg=document.getElementById('profile'), W=1000,H=300,L=46,R=14,T=16,B=34;
+  const KM=0.621371,FT=3.28084; const maxX=22,maxY=12000;
+  const x=v=>L+(W-L-R)*(v*KM)/maxX, y=v=>T+(H-T-B)*(1-(v*FT)/maxY), yf=v=>T+(H-T-B)*(1-v/maxY), xm=v=>L+(W-L-R)*v/maxX;
+  const ns='http://www.w3.org/2000/svg'; const el=(t,a,txt)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e;};
+  for(let v=0;v<=12000;v+=2000){el('line',{x1:L,x2:W-R,y1:yf(v),y2:yf(v),stroke:'rgba(255,255,255,.08)'});el('text',{x:L-8,y:yf(v)+4,'text-anchor':'end'},v.toLocaleString('en-US'));}
+  for(let k=0;k<=22;k+=2){el('text',{x:xm(k),y:H-12,'text-anchor':'middle'},k+' mi');}
+  const up=P.filter(p=>p[0]<=split), dn=P.filter(p=>p[0]>=split);
+  const path=a=>a.map((p,i)=>(i?'L':'M')+x(p[0]).toFixed(1)+','+y(p[1]).toFixed(1)).join('');
+  el('path',{d:path(up)+'L'+x(up[up.length-1][0])+','+y(0)+'L'+x(0)+','+y(0)+'Z',fill:'rgba(201,86,36,.18)'});
+  el('path',{d:path(dn)+'L'+x(dn[dn.length-1][0])+','+y(0)+'L'+x(dn[0][0])+','+y(0)+'Z',fill:'rgba(47,106,149,.2)'});
+  el('path',{d:path(up),fill:'none',stroke:'#c95624','stroke-width':2.5,'stroke-linejoin':'round'});
+  el('path',{d:path(dn),fill:'none',stroke:'#4d8fc0','stroke-width':2.5,'stroke-dasharray':'6 4'});
+  cps.forEach(([n,km,alt],i)=>{const off=(n===10?14:0)+(n===6?10:0);const cx=x(km)+off, cy=y(alt)-16-(n===5?14:0);
+    el('circle',{cx,cy,r:10,fill:'#33261b',stroke:'#e0b44c','stroke-width':2}); el('text',{x:cx,y:cy+4,'text-anchor':'middle',class:'lbl'},n);});
+  el('text',{x:x(26.3),y:y(3302)-32,'text-anchor':'middle',style:'fill:#e0b44c;font-weight:700'},'10,834 ft');
+  // altimeter
+  const box=document.getElementById('altimeter');
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){box.innerHTML=e.target.dataset.alt+' ft<span>'+e.target.dataset.time+'</span>';}});},{rootMargin:'-45% 0px -50% 0px'});
+  document.querySelectorAll('.ch').forEach(s=>io.observe(s));
+})();
+</script>
+</body>
+</html>
