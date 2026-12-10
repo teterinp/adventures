@@ -124,6 +124,13 @@ a:focus-visible{outline:3px solid var(--sign-ochre);outline-offset:2px}
 .sitefoot{padding:28px 0 40px;text-align:center;background:var(--bg)}
 .sitefoot a{font-family:var(--display);font-weight:500;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--sign-ochre);text-decoration:none;border:2px solid var(--sign-ochre);border-radius:6px;padding:10px 18px;display:inline-block}
 .sitefoot a:hover,.sitefoot a:focus-visible{background:var(--sign-ochre);color:var(--sign-wood)}
+
+/* 3D view: click to load */
+.t3d-poster{background:linear-gradient(rgba(12,18,32,.5),rgba(12,18,32,.5)),#0f141d url(3d/poster.jpg) center/cover no-repeat;cursor:default}
+.t3d-start{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:16px}
+.t3d-start small{font-family:var(--body);font-size:14px;color:#e9e4d8;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.t3d-btn{font-family:var(--display);font-weight:700;font-size:18px;letter-spacing:.04em;color:var(--sign-wood);background:var(--sign-ochre);border:0;border-radius:6px;padding:14px 24px;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.45)}
+.t3d-btn:hover,.t3d-btn:focus-visible{background:#f0c862;outline:2px solid #fff;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -162,6 +169,13 @@ a:focus-visible{outline:3px solid var(--sign-ochre);outline-offset:2px}
     <img class="mapimg" src="img/map.jpg" alt="Map of the route from Palm Springs west to San Jacinto Peak with chapter markers">
     <div class="legend"><span><i style="background:var(--ember)"></i>The climb, 4:42 am to 2:02 pm</span><span><i style="background:var(--ice)"></i>Descent to the tram, 2:19 to 4:29 pm</span></div>
     <svg id="profile" viewBox="0 0 1000 300" role="img" aria-label="Elevation profile in feet over 21.6 miles, from 470 ft at the museum to 10,834 ft at the summit, then down to the Mountain Station at 8,516 ft"></svg>
+
+    <h3 class="lost-h">The route in 3D</h3>
+    <p class="sub">Drag to turn, scroll or pinch to zoom, and use the slider to follow the day hour by hour. Height is exaggerated 1.5 times.</p>
+    <div class="t3d t3d-poster" id="t3d" role="img" aria-label="Interactive 3D terrain of the San Jacinto escarpment with the route from Palm Springs to the summit and the descent to the tram"><div class="t3d-msg" id="t3dmsg"><div class="t3d-start"><button type="button" class="t3d-btn" id="t3dbtn">Explore the route in 3D</button><small>Loads about 1.5 MB of terrain data</small></div></div></div>
+    <div class="scrub" id="scrubrow" hidden><input type="range" id="scrub" min="0" max="100" value="0" step="1" aria-label="Position along the route by time"><div class="readout" id="readout">4:42 am · 470 ft · mile 0.0</div></div>
+    <p class="credit">Elevation data: Terrain Tiles on AWS Open Data (USGS 3DEP and SRTM). Shading and colors by elevation.</p>
+
 
 
   </div>
@@ -329,6 +343,87 @@ a:focus-visible{outline:3px solid var(--sign-ochre);outline-offset:2px}
   const box=document.getElementById('altimeter');
   const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){box.innerHTML=e.target.dataset.alt+' ft<span>'+e.target.dataset.time+'</span>';}});},{rootMargin:'-45% 0px -50% 0px'});
   document.querySelectorAll('.ch').forEach(s=>io.observe(s));
+})();
+</script>
+
+<script>
+function init3d(){
+  const host=document.getElementById('t3d'), msg=document.getElementById('t3dmsg');
+  const scrub=document.getElementById('scrub'), readout=document.getElementById('readout');
+  if(!window.THREE){msg.textContent='The 3D view could not load in this browser.';return;}
+  const EX=1.5;
+  fetch('3d/terrain.json').then(r=>r.json()).then(D=>{
+    let renderer;
+    try{renderer=new THREE.WebGLRenderer({antialias:true});}catch(e){msg.textContent='The 3D view needs WebGL, which is turned off in this browser.';return;}
+    msg.remove();
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+    host.appendChild(renderer.domElement);
+    const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0f141d);
+    scene.fog=new THREE.Fog(0x0f141d,22000,42000);
+    const Wm=D.W*D.mpp, Hm=D.H*D.mpp;
+    const geo=new THREE.PlaneGeometry(Wm,Hm,D.w-1,D.h-1); geo.rotateX(-Math.PI/2);
+    const pos=geo.attributes.position;
+    for(let i=0;i<pos.count;i++) pos.setY(i,D.heights[i]*EX);
+    geo.computeVertexNormals();
+    const tex=new THREE.TextureLoader().load('3d/texture.jpg',()=>draw());
+    tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+    if('colorSpace' in tex) tex.colorSpace=THREE.SRGBColorSpace; else tex.encoding=THREE.sRGBEncoding;
+    renderer.outputEncoding=THREE.sRGBEncoding;
+    scene.add(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tex})));
+    // base skirt
+    const H=(px,py)=>{const gx=Math.min(D.w-1.001,Math.max(0,px/D.ds)),gy=Math.min(D.h-1.001,Math.max(0,py/D.ds));
+      const x0=Math.floor(gx),y0=Math.floor(gy),fx=gx-x0,fy=gy-y0,g=(x,y)=>D.heights[y*D.w+x];
+      return (g(x0,y0)*(1-fx)+g(x0+1,y0)*fx)*(1-fy)+(g(x0,y0+1)*(1-fx)+g(x0+1,y0+1)*fx)*fy;};
+    const toW=(px,py,lift)=>new THREE.Vector3((px/D.W-0.5)*Wm,H(px,py)*EX+(lift||0),(py/D.H-0.5)*Hm);
+    const tube=(pts,color)=>{const v=pts.map(p=>toW(p[0],p[1],14));const c=new THREE.CatmullRomCurve3(v);
+      scene.add(new THREE.Mesh(new THREE.TubeGeometry(c,Math.min(4000,v.length*2),34,6,false),new THREE.MeshBasicMaterial({color})))};
+    tube(D.down,0x4d8fc0); tube(D.up,0xc95624);
+    // chapter badges
+    const badge=n=>{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');
+      x.fillStyle='#33261b';x.strokeStyle='#e0b44c';x.lineWidth=8;x.beginPath();x.arc(48,48,40,0,7);x.fill();x.stroke();
+      x.fillStyle='#fff';x.font='bold 44px Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.fillText(n,48,52);
+      const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false}));s.scale.set(520,520,1);return s;};
+    const placed=[];
+    D.cps.forEach(([n,px,py])=>{let p=toW(px,py,420);placed.forEach(q=>{if(q.distanceTo(p)<600)p.y+=650});placed.push(p);
+      const s=badge(n);s.position.copy(p);scene.add(s);
+      const g=new THREE.BufferGeometry().setFromPoints([toW(px,py,10),p]);scene.add(new THREE.Line(g,new THREE.LineBasicMaterial({color:0xe0b44c})));});
+    // moving marker
+    const all=D.up.concat(D.down);
+    const dot=new THREE.Mesh(new THREE.SphereGeometry(110,20,16),new THREE.MeshBasicMaterial({color:0xffffff}));
+    const ring=new THREE.Mesh(new THREE.SphereGeometry(170,20,16),new THREE.MeshBasicMaterial({color:0xe0b44c,transparent:true,opacity:.45}));
+    scene.add(dot);scene.add(ring);
+    scrub.max=all.length-1;
+    const fmt=t=>{let [h,m]=t.split(':').map(Number);const ap=h>=12?'pm':'am';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap;};
+    const setPos=i=>{const p=all[i];const v=toW(p[0],p[1],60);dot.position.copy(v);ring.position.copy(v);
+      const ft=Math.round(p[2]*3.28084/10)*10;readout.textContent=fmt(p[3])+' · '+ft.toLocaleString('en-US')+' ft · mile '+p[4].toFixed(1);draw();};
+    scrub.addEventListener('input',()=>{setPos(+scrub.value)});
+    // camera
+    const cam=new THREE.PerspectiveCamera(38,1,50,80000);
+    cam.position.set(3000,9000,11500);
+    const ctl=new THREE.OrbitControls(cam,renderer.domElement);
+    ctl.target.set(-600,2600,0);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.47;ctl.minDistance=2500;ctl.maxDistance=40000;
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    ctl.autoRotate=!reduce;ctl.autoRotateSpeed=0.35;
+    ctl.addEventListener('start',()=>{ctl.autoRotate=false;host.style.cursor='grabbing'});
+    ctl.addEventListener('end',()=>{host.style.cursor='grab'});
+    ctl.addEventListener('change',draw);
+    function size(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();draw();}
+    function draw(){renderer.render(scene,cam);}
+    new ResizeObserver(size).observe(host);
+    setPos(0);size();
+    (function loop(){requestAnimationFrame(loop);if(ctl.update())draw();else if(ctl.autoRotate)draw();})();
+  }).catch(()=>{msg.textContent='The 3D terrain could not load.';});
+}
+(function(){
+  const btn=document.getElementById('t3dbtn'), host=document.getElementById('t3d'), msg=document.getElementById('t3dmsg');
+  const add=src=>new Promise((ok,bad)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=bad;document.head.appendChild(sc);});
+  btn.addEventListener('click',()=>{
+    msg.textContent='Loading terrain…';
+    add('https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js')
+      .then(()=>add('https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js'))
+      .then(()=>{host.classList.remove('t3d-poster');host.style.cursor='grab';document.getElementById('scrubrow').hidden=false;init3d();})
+      .catch(()=>{msg.textContent='The 3D view could not load. Check your connection and reload the page to try again.';});
+  },{once:true});
 })();
 </script>
 </body>
